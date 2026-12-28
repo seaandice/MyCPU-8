@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "运行 MyCPU-8 测试",
+      "type": "process",
+      "command": "python3",
+      "args": ["-m", "unittest", "discover", "-v"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": [],
+      "group": {"kind": "test", "isDefault": true}
+    },
+    {
+      "label": "编译 cpu 目录中的当前文件",
+      "type": "process",
+      "command": "/usr/bin/make",
+      "args": ["build/${fileBasename}.out"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": ["$gcc"],
+      "group": {"kind": "build", "isDefault": true}
+    }
+  ]
+}
