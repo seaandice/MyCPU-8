@@ -100,16 +100,17 @@ flowchart LR
 第一目标是完成并验证半加器。全加器留作下一步。以下是计划，项目中尚未实现这两个模块。
 
 - [ ] 10 分钟 · 运行七种门的真值表，手写上面的四行加法结果。
-- [ ] 15 分钟 · 在 cpu 下新建 combinational 文件夹、空的 __init__.py 和 half_adder.py。用下方导入语句保持 Bit 类型一致。
-- [ ] 25 分钟 · 设计 HalfAdder.add(a, b)，分别调用 xor_gate 和 and_gate。约定返回元组 (sum_bit, carry_bit)，用两个变量接收结果。
-- [ ] 25 分钟 · 在 cpu/test/test_half_adder.py 测试四种输入。检查返回的是两个 Bit，输入未被修改，非法输入引发 TypeError。
+- [ ] 15 分钟 · 在 `tests/test_half_adder.py` 写出四组输入与预期输出，约定先返回和，再返回进位。
+- [ ] 25 分钟 · 新建 `digital/combinational/adders.py`，在文件开头使用下方导入语句。设计 `HalfAdder.add(a, b)`，分别调用 xor_gate 和 and_gate。
+- [ ] 25 分钟 · 完善测试。检查返回的是两个新的 Bit，输入未被修改，非法输入引发 TypeError。
 - [ ] 15 分钟 · 手算 A=B=Cin=1，标记全加器图中每条线的值。若时间充足，列出全部八种输入组合。
 
 ```python
-from cpu.test.logic_gate import Bit, LogicGate
+from core.bit import Bit
+from digital.gates import LogicGate
 ```
 
-写好文件后，从项目根目录运行 `python3 -m unittest -v cpu.test.test_half_adder`。测试里可用下式核对结果。加号仅用于验证，电路本身使用逻辑门。
+写好文件后，从项目根目录运行 `python3 -m unittest -v tests.test_half_adder`。测试里可用下式核对结果。加号仅用于验证，电路本身使用逻辑门。
 
 ```python
 assert int(sum_bit) + 2 * int(carry_bit) == int(a) + int(b)
