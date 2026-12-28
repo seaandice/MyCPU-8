@@ -1,9 +1,6 @@
 import unittest
 
-if __package__:
-    from .bit import Bit
-else:
-    from bit import Bit
+from core.bit import Bit
 
 
 class BitTests(unittest.TestCase):
@@ -34,6 +31,13 @@ class BitTests(unittest.TestCase):
             self.assertTrue(Bit.is_valid_bit(value))
             bit.write(value)
             self.assertIs(bit.read(), value)
+
+    def test_toggle_and_flip(self):
+        bit = Bit()
+        bit.toggle()
+        self.assertIs(bit.read(), True)
+        bit.flip()
+        self.assertIs(bit.read(), False)
 
     def test_independent_bits(self):
         a, b = Bit(), Bit()

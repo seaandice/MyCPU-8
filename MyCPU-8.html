@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyCPU-8 · 252 天造一台计算机</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#153e37;font:15px/1.65 system-ui,"PingFang SC",sans-serif}main{max-width:1120px;margin:auto;padding:22px}header,nav,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}button,input,textarea{font:inherit;color:inherit}button,input{border:1px solid #d7e0d8;background:white;border-radius:9px;padding:7px 13px;cursor:pointer}button:hover{border-color:#118069}button:disabled{opacity:.4;cursor:default}header strong{font:800 21px monospace;letter-spacing:1px}header strong:before{content:'▦';background:#144e43;color:#cafa90;padding:4px 7px;border-radius:7px;margin-right:10px}small,footer,#save{color:#59726b;font-size:13px}.hero{margin:22px 0;background:#103f37;color:white;border-radius:22px;padding:30px 36px;position:relative;overflow:hidden}.hero>div{position:relative;max-width:62%}svg{position:absolute;right:0;top:0;width:38%;height:100%}h1{font-size:clamp(25px,4vw,39px);margin:6px 0;letter-spacing:1px}h2{font-size:22px;line-height:1.35;margin:8px 0 15px}.eyebrow{font:bold 13px monospace;letter-spacing:2px;color:#bded88}.hero p{color:#c3dbd2;margin:0 0 22px}.track{height:7px;background:#ffffff26;border-radius:5px;overflow:hidden;margin-top:8px}#bar{background:#c1f78c;height:100%;transition:width .3s}section,article{background:#fff;border:1px solid #dfe5de;border-radius:18px;padding:23px}nav{margin-bottom:15px}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}#weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}#weeks button{text-align:left;padding:12px 15px;font-weight:650}#weeks small{display:block;font-weight:400}.on,.primary{background:#10594c;color:white}.on small{color:#cceddc}#list button{width:100%;display:flex;align-items:center;text-align:left;gap:12px;border-color:transparent;padding:13px 8px;border-bottom:1px solid #edf0eb}#list .active{background:#eef6e6;border-color:#bdd9a3}#list span{min-width:0;flex:1}#list small{display:block}i{font:normal bold 14px monospace;border-radius:50%;background:#f0f3ef;width:34px;height:34px;display:grid;place-items:center;flex:none}.done i{background:#146853;color:white}#map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:15px 0}#map button{font:13px monospace;padding:7px 0;background:#f1f4ef;border:1px solid transparent;border-radius:6px}#map .checked{background:#16735c;color:white}#map .chosen{outline:2px solid #95be33;outline-offset:1px}#map .today{border-color:#195346;text-decoration:underline}.tag{font-size:13px;background:#e7f2de;border-radius:6px;padding:3px 9px}.task{background:#f5f7f1;border-left:3px solid #96bf5b;padding:14px;border-radius:6px;margin:15px 0}textarea{width:100%;resize:vertical;padding:12px;border-radius:10px;border:1px solid #ccd9d0;margin-top:6px}.primary{width:100%;padding:12px;font-weight:bold;margin:12px 0}article{margin-bottom:18px}footer{margin:20px 0}#warn{color:#a73b12}a{color:inherit}summary{cursor:pointer;font-weight:bold}dialog{max-width:440px;width:92%;border:none;border-radius:15px;color:inherit}dialog::backdrop{background:#092c26aa}
+@media(max-width:800px){main{padding:14px}.grid,#weeks{grid-template-columns:1fr}#weeks{gap:5px}#weeks button{display:flex;justify-content:space-between;align-items:center;padding:8px}#weeks small{font-size:12px}.hero{padding:22px}.hero>div{max-width:100%}svg{opacity:.12;width:75%}section,article{padding:16px}.grid>div{display:contents}#daily{order:-1}button{padding:7px 10px}}
+</style>
+<main>
+<header><strong>MyCPU-8</strong><div><button id="startBtn">开始日期</button> <button id="todayBtn">回到今天</button></div></header>
+<div class="hero">
+<svg viewBox="0 0 360 230" aria-hidden="true"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b9efa1" opacity=".22"/></pattern><g id="wire" stroke="#74b996" fill="none" stroke-width="1.6"><path d="M0 80H63L87 104H124M25 131H64L74 121H124M40 178H62L99 141H124M144 54V17L120 -7M164 54V-8M185 54V28L207 6"/><circle cx="25" cy="131" r="4"/><circle cx="40" cy="178" r="4"/></g></defs><path fill="url(#dots)" d="M0 0H360V230H0Z"/><use href="#wire"/><use href="#wire" transform="rotate(180 180 115)"/><rect x="116" y="51" width="128" height="128" rx="15" fill="#225e4d" stroke="#c2f791" stroke-width="2"/><rect x="127" y="62" width="106" height="106" rx="10" fill="#113c35" stroke="#73aa85"/><circle cx="140" cy="75" r="3" fill="#bef58d"/><text x="180" y="121" text-anchor="middle" fill="#cdf79a" font-family="monospace" font-size="27" font-weight="bold">CPU</text><text x="180" y="143" text-anchor="middle" fill="#9bdab3" font-family="monospace" font-size="12">8 — BIT</text></svg>
+<div><div class="eyebrow">36 WEEKS / 252 DAYS</div><h1>从逻辑门到图形桌面</h1><p>前 12 周完成命令行，接着搭建 GPU 和桌面。最后 4 周选修 FPGA。</p><div class="line"><b id="score"></b><span id="percent"></span></div><div class="track"><div id="bar"></div></div></div></div>
+<div id="warn" role="alert"></div>
+<div id="weeks"></div>
+<nav><button id="prev">← 上一周</button><b id="week"></b><button id="next">下一周 →</button></nav>
+<div class="grid">
+<section><small id="range"></small><h2 id="goal"></h2><div id="list"></div></section>
+<div><article id="daily"><div class="line"><span class="tag" id="when"></span><small id="duration"></small></div><h2 id="title"></h2><div class="task"><b>完成标准</b><div id="detail"></div></div><label for="note"><b>学习笔记</b></label><textarea id="note" rows="4" placeholder="今天实现了什么？哪里卡住了？下次先试什么？"></textarea><div class="line"><small id="save" aria-live="polite"></small><small id="stamp"></small></div><button class="primary" id="check"></button><div class="line"><button id="resume">下一个未完成任务 →</button><small id="count"></small></div></article>
+<article><b>本阶段 28 天打卡记录</b><div id="map"></div><small>每行一周 · 深绿已完成 · 浅绿框为选中日 · 下划线为今天</small></article></div>
+</div>
+<details><summary>使用说明与学习资料</summary><p>默认从首次打开当天开始，日期可以调整，笔记和打卡跟随任务编号。每天安排 2～3 小时，第七天复盘或补课。可提前学习或补打卡。第一天从已完成的七种逻辑门继续。</p>
+<p>在项目根目录运行 <code>python3 -m unittest discover -v</code>。做加法器时分两行导入 <code>from core.bit import Bit</code> 和 <code>from digital.gates import LogicGate</code>。</p>
+<a href="docs/01-bit.md">Bit 笔记</a> · <a href="docs/02-gates.md">逻辑门</a> · <a href="docs/03-circuits.md">组合电路</a>
+<p>第一版 MyOS 是单任务监控程序。先完成字符输入、命令解析和输出，文件系统与多任务留作扩展。指令和内存容量按实际程序大小调整。</p></details>
+<footer>记录只保存在当前浏览器。换浏览器、移动文件或清理数据前请导出。<div><button id="backup">导出备份</button> <button id="restore">导入备份</button><input hidden type="file" accept=".json" id="file"></div></footer>
+<dialog id="dlg"><form id="form"><h2>设置第 1 天</h2><input id="date" type="date" required min="2000-01-01" max="2099-12-31"><p>重新排列全部日期，保留现有打卡和笔记。</p><button type="button" id="cancel">取消</button> <button>保存日期</button></form></dialog>
+</main>
+<script>
+const plan=`组合电路 · 让 1 + 1 得到 10
+搭建半加器|用 XOR 求和、AND 求进位，返回 (sum_bit, carry_bit)。核对 4 种输入，1+1 得 (0,1)。
+连接全加器|接入两个半加器和一个 OR。验证 8 组输入，三个 1 相加得到和 1、进位 1。
+二选一 MUX|用 NOT、AND、OR 选择信号。枚举 8 种输入，S 为 0 选 A，为 1 选 B。
+数据分配器|将一个输入送往两个出口之一，未选线路始终输出 0。
+2–4 译码器|逐个输入 00 到 11，每次恰好一个输出为 1。
+一位比较器|用 XNOR 判断相等。遍历四种组合，大小和相等三个输出中只有一个有效。
+复盘 · 画出全加器|不看代码画出两条进位路径，运行本周测试并记下一个易错点。
+#
+八位运算 · 算出 255 + 1
+组合一个字节|用 8 个独立 Bit 表示 Byte，翻转第 0 位时其余 7 位不变。
+二进制与整数转换|规定最低位编号为 0。验证 0～255 转成 Byte 再读回都相等。
+串联八个全加器|每一级的进位接到下一级。验证 5+3 得 8，255+1 得 0 且进位。
+理解补码|逐位取反再加 1，写出 −1 和 −128 的八位表示。
+八位减法器|用 A 加 B 的补码。验证 8−3 得 5，0−1 的低八位为 255。
+多位比较|实现无符号比较，用 0、127、128、255 检查大小与相等。
+复盘 · 穷举加减法|用整数运算作为参考核对 65536 对输入，可分批跑，先检查边界。
+#
+时序电路 · 让数据留下来
+区分状态与输入|手画四个时刻的输入、时钟与输出，标出上升沿。
+模拟锁存器|使能为 1 时跟随输入，关闭后改变输入，确认输出保持。
+D 触发器|只在上升沿采样。测试两次边沿之间的输入变化。
+同步更新|先计算下一状态再统一写回。串接两个触发器，观察一拍延迟。
+八位寄存器|组合八位存储，关闭写使能时尝试写入 42，确认原值不变。
+计数与复位|实现加载、加一和清零，写下优先级。验证 255 的下一步回到 0。
+复盘 · 状态追踪|记录连续 8 拍寄存器内容，逐行核对预测值。
+#
+内存与 ALU · 保存计算结果
+搭建 RAM|建立 256 个独立字节。向地址 0 和 255 写不同的值并读回。
+地址与写保护|拒绝 −1 和 256 等越界地址。写一个单元不会改变相邻单元。
+程序 ROM|存放 16 位指令字，按指令编号读取。将加载和运行期访问分开。
+逻辑运算单元|逐位执行 AND、OR、XOR 和 NOT。检查 0x55 XOR 0xAA 得 0xFF。
+合并 ALU|用控制信号选择逻辑或加减结果，固定输入切换操作并核对结果。
+状态标志|定义零标志 Z 和进位 C，明确减法借位规则。255+1 时 Z 和 C 均为 1。
+复盘 · 数据流实验|从 RAM 读 5 和 3，经 ALU 相加，写回新地址并读出 8。
+#
+处理器部件 · 指令如何流动
+寄存器组|建立 A、B、C、D 四个寄存器，验证 2 位编号可独立读写。
+程序计数器 PC|实现复位、顺序递增、跳转。验证跳转后读取目标指令。
+指令寄存器 IR|从 ROM 取出一条 16 位指令，PC 改变后 IR 保持原值。
+数据总线|选择一个数据源，写入指定寄存器，其余寄存器不受影响。
+立即数通路|从指令取低八位，在常数与寄存器输入之间切换。
+写回通路|切换 ALU 与 RAM 两个来源，把结果写进目标寄存器。
+复盘 · 手动执行加法|手动设置控制信号完成 A=5、B=3、A=A+B，列出每步状态。
+#
+MyISA-8 · 定义机器语言
+规划指令格式|画出 4+2+2+8 位字段。给四个寄存器编号，约定保留位。
+数据传输指令|为 LDI、MOV、LOAD、STORE 各写一个例子并手算机器码。
+算术与逻辑指令|列出 ADD、SUB 和四个逻辑操作的源、目标及标志更新规则。
+跳转指令|定义 JMP、JZ、JC 的目标地址，手推跳转成立与不成立两种路径。
+输入输出与停机|为 IN 和 OUT 分配编码，可共享操作码用保留位区分。确认 HALT 编码唯一。
+编码与译码|实现字段拼接和拆解，验证每种合法指令都能往返转换。
+复盘 · 编写指令表|保存 ISA 规范。手写 5+3 的五条指令，核对字段宽度和编码。
+#
+CPU · 自动执行第一段程序
+取指|复位后从 ROM[0] 取指，更新 IR 和顺序 PC。
+译码|从 IR 提取操作码、寄存器编号与立即数，非法编码给出地址。
+执行与写回|串起 LDI、MOV、ADD 和 SUB，单步打印寄存器变化。
+访存与逻辑指令|执行 LOAD、STORE 及按位运算，检查读回结果。
+条件分支|编写从 3 减到 0 的循环，确认 Z 触发退出且 PC 正确。
+连续运行与停机|实现 step 和 run，设置最大步数。HALT 后再次单步不改变状态。
+复盘 · 第一次自动计算|输入机器码计算 5+3，检查 A=8、B=3 和停机位置。
+#
+汇编器与终端 · 输出第一个字符
+解析汇编文本|去掉注释、空行，拆分助记符与操作数。保留原行号。
+翻译机器码|将寄存器和数字转换为字段，拒绝越界立即数并报告行号。
+两遍扫描标签|第一遍收集标签地址，第二遍替换跳转目标，测试向前和向后跳转。
+程序加载|将汇编输出装入 ROM，从复位地址运行，超容量时报错。
+虚拟输出端口|执行 OUT，将字符码 65 显示成 A，区分数字值和字符码。
+虚拟输入端口|执行 IN 读取一个字符，再用 OUT 回显。测试空输入等待。
+复盘 · 跑通汇编程序|从文本汇编、装载并运行 5+3，转换为字符后在终端输出 8。
+#
+MyOS 启动 · 显示欢迎信息
+规划内存布局|标出程序区、变量和输入缓冲区。测量 ROM 容量，必要时同步扩展寻址。
+复位入口|让 PC 从启动代码开始，清零寄存器、标志和缓冲区长度。
+首段启动程序|用自己的汇编指令输出 MyOS，确认每个字符来自虚拟 CPU。
+常量与字符串|安排字符数据的装载与结束标记，遍历字符串到结束位置。
+输出提示符|打印 MyOS > 并等待输入，空闲时不重复打印。
+重启测试|从不同初始状态复位两次，检查每次欢迎信息只出现一次。
+复盘 · 启动过程|记录从 PC=0 到第一个字符出现的指令轨迹，定位输出端口。
+#
+字符与缓冲区 · 读入一行命令
+字符编码|列出数字、空格和回车的编码，验证字符 5 与数值 5 的转换。
+字符回显|在虚拟机内用 IN 和 OUT 循环回显，回车时换行。
+输入缓冲区|把字符依次写入预留 RAM，回车后添加结束标记。
+退格处理|删除最后一个字符。空缓冲区退格不能让长度回绕成 255。
+限制输入长度|预留字符串结束字节，超长输入不会覆盖相邻变量。
+读取完整一行|输入 HELP 并回车，逐字节检查缓冲区，再清空接收下一行。
+复盘 · 输入边界|验证空行、满行、退格、连续两行和超长输入。
+#
+命令解释器 · 执行 HELP 与 ADD
+匹配命令|用汇编逐字符比较，区分 HELP、HALT 和未知命令。
+实现 HELP 和 INFO|在虚拟机内输出命令清单和 CPU 信息，返回提示符。
+读取两个参数|识别空格分隔的两个数字。先支持单个数字，拒绝缺失参数。
+实现 ADD|调用虚拟 CPU 的 ADD。先验证 ADD 5 3 显示 8。
+多位十进制|用重复减 10 或 100 拆位显示，检查 0、10、18 和 255。
+实现 SUB 与 HALT|测试 SUB 9 4 输出 5，规定负结果显示规则。HALT 后停止读入。
+复盘 · 命令循环|连续执行 HELP、ADD 5 3、错误命令、HALT，保存终端记录。
+#
+系统整合 · 发布 MyOS v0.1
+统一启动入口|用一条命令启动模拟器并装载 MyOS，记录工作目录和依赖。
+扩展数字输入|解析 0～255 的十进制参数，拒绝 256，验证 SUB 10 4。
+异常输入测试|检查未知命令、空行、参数错误和溢出后都能继续交互。
+自动回归测试|用固定输入序列比对输出、寄存器、内存和停机状态。
+复查硬件与软件分工|确认 Python 负责模拟设备，命令匹配和运算交给虚拟机程序。
+整理发布文档|补齐启动命令、指令表、示例程序、已知限制和电路图。
+毕业演示 · MyOS v0.1|从复位开始运行 HELP、ADD 5 3、SUB 10 4 和 HALT，记录结果与下一版目标。
+#
+黑白像素
+画出 8×8 字母 A|黑白像素练习：画出 8×8 字母 A。画一张草图，标出输入和预期结果。
+规定左上角为原点|黑白像素练习：规定左上角为原点。用最小的输入样例验证，记下中间值。
+每行打包为一个字节|黑白像素练习：每行打包为一个字节。接入前一天的成果，比较运行前后的变化。
+按位读写像素|黑白像素练习：按位读写像素。跑通一组完整操作，保留输出或截图。
+测试四角及负坐标|黑白像素练习：测试四角及负坐标。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 黑白像素|八字节还原字母 A。保存可重复的测试步骤。
+复盘与补课|黑白像素：检查是否能做到「八字节还原字母 A」。记录一个问题及解决办法。
+#
+显存 VRAM
+计算 128×64 的容量|显存 VRAM练习：计算 128×64 的容量。画一张草图，标出输入和预期结果。
+用 bytearray 分配 8192 字节|显存 VRAM练习：用 bytearray 分配 8192 字节。用最小的输入样例验证，记下中间值。
+实现 y×128+x 寻址|显存 VRAM练习：实现 y×128+x 寻址。接入前一天的成果，比较运行前后的变化。
+实现清屏与读回|显存 VRAM练习：实现清屏与读回。跑通一组完整操作，保留输出或截图。
+拒绝 x=128 和 y=64|显存 VRAM练习：拒绝 x=128 和 y=64。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 显存 VRAM|右下角地址等于 8191。保存可重复的测试步骤。
+复盘与补课|显存 VRAM：检查是否能做到「右下角地址等于 8191」。记录一个问题及解决办法。
+#
+调色板
+先选 16 种颜色|调色板练习：先选 16 种颜色。画一张草图，标出输入和预期结果。
+定义 8 位颜色索引|调色板练习：定义 8 位颜色索引。用最小的输入样例验证，记下中间值。
+扩展到 256 项 RGB 表|调色板练习：扩展到 256 项 RGB 表。接入前一天的成果，比较运行前后的变化。
+绘制 16×16 色卡|调色板练习：绘制 16×16 色卡。跑通一组完整操作，保留输出或截图。
+测试编号 0 和 255|调色板练习：测试编号 0 和 255。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 调色板|只改色表就能换色。保存可重复的测试步骤。
+复盘与补课|调色板：检查是否能做到「只改色表就能换色」。记录一个问题及解决办法。
+#
+虚拟显示器
+建立 Pygame 窗口|虚拟显示器练习：建立 Pygame 窗口。画一张草图，标出输入和预期结果。
+逐行读取显存|虚拟显示器练习：逐行读取显存。用最小的输入样例验证，记下中间值。
+整数倍放大像素|虚拟显示器练习：整数倍放大像素。接入前一天的成果，比较运行前后的变化。
+分离刷新与 CPU 步进|虚拟显示器练习：分离刷新与 CPU 步进。跑通一组完整操作，保留输出或截图。
+记录每帧耗时和退出响应|虚拟显示器练习：记录每帧耗时和退出响应。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 虚拟显示器|显示 128×64 测试图并测量能否达到 30 FPS。保存可重复的测试步骤。
+复盘与补课|虚拟显示器：检查是否能做到「显示 128×64 测试图并测量能否达到 30 FPS」。记录一个问题及解决办法。
+#
+绘制直线
+手画缓坡直线|绘制直线练习：手画缓坡直线。画一张草图，标出输入和预期结果。
+推导 Bresenham 误差更新|绘制直线练习：推导 Bresenham 误差更新。用最小的输入样例验证，记下中间值。
+处理陡坡和反向端点|绘制直线练习：处理陡坡和反向端点。接入前一天的成果，比较运行前后的变化。
+裁掉屏幕外的像素|绘制直线练习：裁掉屏幕外的像素。跑通一组完整操作，保留输出或截图。
+测试单点、水平线和竖线|绘制直线练习：测试单点、水平线和竖线。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 绘制直线|画出四边和两条对角线。保存可重复的测试步骤。
+复盘与补课|绘制直线：检查是否能做到「画出四边和两条对角线」。记录一个问题及解决办法。
+#
+矩形与裁剪
+规定宽高和边界|矩形与裁剪练习：规定宽高和边界。画一张草图，标出输入和预期结果。
+复用直线画边框|矩形与裁剪练习：复用直线画边框。用最小的输入样例验证，记下中间值。
+逐行填充矩形|矩形与裁剪练习：逐行填充矩形。接入前一天的成果，比较运行前后的变化。
+求矩形与屏幕交集|矩形与裁剪练习：求矩形与屏幕交集。跑通一组完整操作，保留输出或截图。
+测试零宽和跨边界|矩形与裁剪练习：测试零宽和跨边界。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 矩形与裁剪|越界矩形不污染下一行。保存可重复的测试步骤。
+复盘与补课|矩形与裁剪：检查是否能做到「越界矩形不污染下一行」。记录一个问题及解决办法。
+#
+圆与填充
+手算八分之一圆|圆与填充练习：手算八分之一圆。画一张草图，标出输入和预期结果。
+实现八向对称|圆与填充练习：实现八向对称。用最小的输入样例验证，记下中间值。
+用中点算法选像素|圆与填充练习：用中点算法选像素。接入前一天的成果，比较运行前后的变化。
+用队列填充封闭区域|圆与填充练习：用队列填充封闭区域。跑通一组完整操作，保留输出或截图。
+测试半径零与同色填充|圆与填充练习：测试半径零与同色填充。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 圆与填充|绘制实心圆且填色不越界。保存可重复的测试步骤。
+复盘与补课|圆与填充：检查是否能做到「绘制实心圆且填色不越界」。记录一个问题及解决办法。
+#
+点阵字体
+画 8×8 字形|点阵字体练习：画 8×8 字形。画一张草图，标出输入和预期结果。
+建立字符到字形映射|点阵字体练习：建立字符到字形映射。用最小的输入样例验证，记下中间值。
+按位绘制单字|点阵字体练习：按位绘制单字。接入前一天的成果，比较运行前后的变化。
+处理换行和缺失字符|点阵字体练习：处理换行和缺失字符。跑通一组完整操作，保留输出或截图。
+测试最后一列和最后一行|点阵字体练习：测试最后一列和最后一行。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 点阵字体|用显存显示 MyOS。保存可重复的测试步骤。
+复盘与补课|点阵字体：检查是否能做到「用显存显示 MyOS」。记录一个问题及解决办法。
+#
+图形命令 MyGISA
+分配命令编号|图形命令 MyGISA练习：分配命令编号。画一张草图，标出输入和预期结果。
+定义坐标和颜色参数|图形命令 MyGISA练习：定义坐标和颜色参数。用最小的输入样例验证，记下中间值。
+译码 CLEAR 与 PIXEL|图形命令 MyGISA练习：译码 CLEAR 与 PIXEL。接入前一天的成果，比较运行前后的变化。
+接入 LINE 和 FILLRECT|图形命令 MyGISA练习：接入 LINE 和 FILLRECT。跑通一组完整操作，保留输出或截图。
+处理未知操作码|图形命令 MyGISA练习：处理未知操作码。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 图形命令 MyGISA|同一命令序列可重复生成同一画面。保存可重复的测试步骤。
+复盘与补课|图形命令 MyGISA：检查是否能做到「同一命令序列可重复生成同一画面」。记录一个问题及解决办法。
+#
+CPU 与 GPU 通信
+规划 MMIO 地址与显存端口|CPU 与 GPU 通信练习：规划 MMIO 地址与显存端口。画一张草图，标出输入和预期结果。
+定义参数寄存器|CPU 与 GPU 通信练习：定义参数寄存器。用最小的输入样例验证，记下中间值。
+最后写命令寄存器触发绘制|CPU 与 GPU 通信练习：最后写命令寄存器触发绘制。接入前一天的成果，比较运行前后的变化。
+实现忙碌与完成状态|CPU 与 GPU 通信练习：实现忙碌与完成状态。跑通一组完整操作，保留输出或截图。
+检查与 RAM 地址不冲突|CPU 与 GPU 通信练习：检查与 RAM 地址不冲突。写下预期结果和实际结果，修复不一致的地方。
+周验收 · CPU 与 GPU 通信|用汇编点亮一个像素。保存可重复的测试步骤。
+复盘与补课|CPU 与 GPU 通信：检查是否能做到「用汇编点亮一个像素」。记录一个问题及解决办法。
+#
+精灵和画面提交
+设计精灵位图|精灵和画面提交练习：设计精灵位图。画一张草图，标出输入和预期结果。
+加入透明色|精灵和画面提交练习：加入透明色。用最小的输入样例验证，记下中间值。
+实现显存区域复制|精灵和画面提交练习：实现显存区域复制。接入前一天的成果，比较运行前后的变化。
+实现 PRESENT 和前后缓冲|精灵和画面提交练习：实现 PRESENT 和前后缓冲。跑通一组完整操作，保留输出或截图。
+测量双缓冲所需 16 KiB|精灵和画面提交练习：测量双缓冲所需 16 KiB。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 精灵和画面提交|移动精灵且无残影。保存可重复的测试步骤。
+复盘与补课|精灵和画面提交：检查是否能做到「移动精灵且无残影」。记录一个问题及解决办法。
+#
+MyGPU-8 联调
+补齐圆形、字符和文本命令|MyGPU-8 联调练习：补齐圆形、字符和文本命令。画一张草图，标出输入和预期结果。
+编写汇编绘图程序|MyGPU-8 联调练习：编写汇编绘图程序。用最小的输入样例验证，记下中间值。
+记录每条命令参数|MyGPU-8 联调练习：记录每条命令参数。接入前一天的成果，比较运行前后的变化。
+比较软件参考图与显存|MyGPU-8 联调练习：比较软件参考图与显存。跑通一组完整操作，保留输出或截图。
+运行异常命令后恢复|MyGPU-8 联调练习：运行异常命令后恢复。写下预期结果和实际结果，修复不一致的地方。
+周验收 · MyGPU-8 联调|CPU 指挥 GPU 画出带字标题卡。保存可重复的测试步骤。
+复盘与补课|MyGPU-8 联调：检查是否能做到「CPU 指挥 GPU 画出带字标题卡」。记录一个问题及解决办法。
+#
+键盘事件
+设计按键编码|键盘事件练习：设计按键编码。画一张草图，标出输入和预期结果。
+区分按下与释放|键盘事件练习：区分按下与释放。用最小的输入样例验证，记下中间值。
+用队列缓存事件|键盘事件练习：用队列缓存事件。接入前一天的成果，比较运行前后的变化。
+让 CPU 读取键盘端口|键盘事件练习：让 CPU 读取键盘端口。跑通一组完整操作，保留输出或截图。
+处理队列已满|键盘事件练习：处理队列已满。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 键盘事件|在图形屏幕回显输入。保存可重复的测试步骤。
+复盘与补课|键盘事件：检查是否能做到「在图形屏幕回显输入」。记录一个问题及解决办法。
+#
+鼠标与光标
+把窗口位置换算为像素|鼠标与光标练习：把窗口位置换算为像素。画一张草图，标出输入和预期结果。
+限制坐标范围|鼠标与光标练习：限制坐标范围。用最小的输入样例验证，记下中间值。
+绘制光标精灵|鼠标与光标练习：绘制光标精灵。接入前一天的成果，比较运行前后的变化。
+区分点击与拖动|鼠标与光标练习：区分点击与拖动。跑通一组完整操作，保留输出或截图。
+验证四角及缩放映射|鼠标与光标练习：验证四角及缩放映射。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 鼠标与光标|移动光标不损坏背景。保存可重复的测试步骤。
+复盘与补课|鼠标与光标：检查是否能做到「移动光标不损坏背景」。记录一个问题及解决办法。
+#
+按钮与焦点
+定义控件矩形|按钮与焦点练习：定义控件矩形。画一张草图，标出输入和预期结果。
+实现点与矩形命中判断|按钮与焦点练习：实现点与矩形命中判断。用最小的输入样例验证，记下中间值。
+记录按下和释放|按钮与焦点练习：记录按下和释放。接入前一天的成果，比较运行前后的变化。
+绘制选中与禁用状态|按钮与焦点练习：绘制选中与禁用状态。跑通一组完整操作，保留输出或截图。
+验证边缘点击|按钮与焦点练习：验证边缘点击。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 按钮与焦点|一次完整点击只触发一次操作。保存可重复的测试步骤。
+复盘与补课|按钮与焦点：检查是否能做到「一次完整点击只触发一次操作」。记录一个问题及解决办法。
+#
+窗口管理
+评估 128×64 可用布局|窗口管理练习：评估 128×64 可用布局。画一张草图，标出输入和预期结果。
+画标题栏和内容区|窗口管理练习：画标题栏和内容区。用最小的输入样例验证，记下中间值。
+实现窗口层级|窗口管理练习：实现窗口层级。接入前一天的成果，比较运行前后的变化。
+拖动时重绘遮挡区域|窗口管理练习：拖动时重绘遮挡区域。跑通一组完整操作，保留输出或截图。
+测试关闭顶层窗口|窗口管理练习：测试关闭顶层窗口。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 窗口管理|两个窗口重叠时仅前窗接收点击。保存可重复的测试步骤。
+复盘与补课|窗口管理：检查是否能做到「两个窗口重叠时仅前窗接收点击」。记录一个问题及解决办法。
+#
+桌面与菜单
+绘制背景和图标|桌面与菜单练习：绘制背景和图标。画一张草图，标出输入和预期结果。
+建立应用入口表|桌面与菜单练习：建立应用入口表。用最小的输入样例验证，记下中间值。
+实现开始菜单|桌面与菜单练习：实现开始菜单。接入前一天的成果，比较运行前后的变化。
+添加返回桌面动作|桌面与菜单练习：添加返回桌面动作。跑通一组完整操作，保留输出或截图。
+核对 ROM 与 RAM 余量|桌面与菜单练习：核对 ROM 与 RAM 余量。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 桌面与菜单|从 MyOS 启动桌面并返回终端。保存可重复的测试步骤。
+复盘与补课|桌面与菜单：检查是否能做到「从 MyOS 启动桌面并返回终端」。记录一个问题及解决办法。
+#
+图形计算器
+布局数字按钮|图形计算器练习：布局数字按钮。画一张草图，标出输入和预期结果。
+缓存输入数值|图形计算器练习：缓存输入数值。用最小的输入样例验证，记下中间值。
+调用 CPU 的 ADD 和 SUB|图形计算器练习：调用 CPU 的 ADD 和 SUB。接入前一天的成果，比较运行前后的变化。
+在结果区绘制数字|图形计算器练习：在结果区绘制数字。跑通一组完整操作，保留输出或截图。
+检查溢出与清除键|图形计算器练习：检查溢出与清除键。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 图形计算器|点击计算 5+3 显示 8。保存可重复的测试步骤。
+复盘与补课|图形计算器：检查是否能做到「点击计算 5+3 显示 8」。记录一个问题及解决办法。
+#
+记事本与虚拟磁盘
+划分文本缓冲区|记事本与虚拟磁盘练习：划分文本缓冲区。画一张草图，标出输入和预期结果。
+实现光标移动与退格|记事本与虚拟磁盘练习：实现光标移动与退格。用最小的输入样例验证，记下中间值。
+定义虚拟磁盘块接口|记事本与虚拟磁盘练习：定义虚拟磁盘块接口。接入前一天的成果，比较运行前后的变化。
+保存并重新加载文本|记事本与虚拟磁盘练习：保存并重新加载文本。跑通一组完整操作，保留输出或截图。
+测试空文件和满缓冲区|记事本与虚拟磁盘练习：测试空文件和满缓冲区。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 记事本与虚拟磁盘|重启后仍能读回笔记。保存可重复的测试步骤。
+复盘与补课|记事本与虚拟磁盘：检查是否能做到「重启后仍能读回笔记」。记录一个问题及解决办法。
+#
+MyOS Desktop 演示
+制作原创像素小游戏|MyOS Desktop 演示练习：制作原创像素小游戏。画一张草图，标出输入和预期结果。
+按帧更新位置与碰撞|MyOS Desktop 演示练习：按帧更新位置与碰撞。用最小的输入样例验证，记下中间值。
+从桌面启动并退出|MyOS Desktop 演示练习：从桌面启动并退出。接入前一天的成果，比较运行前后的变化。
+回归测试终端和图形应用|MyOS Desktop 演示练习：回归测试终端和图形应用。跑通一组完整操作，保留输出或截图。
+记录帧率及存储占用|MyOS Desktop 演示练习：记录帧率及存储占用。写下预期结果和实际结果，修复不一致的地方。
+周验收 · MyOS Desktop 演示|演示计算器、记事本与小游戏切换。保存可重复的测试步骤。
+复盘与补课|MyOS Desktop 演示：检查是否能做到「演示计算器、记事本与小游戏切换」。记录一个问题及解决办法。
+#
+选修 · 软硬件接口
+统一 reset、step 与读寄存器接口|选修 · 软硬件接口练习：统一 reset、step 与读寄存器接口。画一张草图，标出输入和预期结果。
+设计 UART 数据帧|选修 · 软硬件接口练习：设计 UART 数据帧。用最小的输入样例验证，记下中间值。
+用模拟串口回环|选修 · 软硬件接口练习：用模拟串口回环。接入前一天的成果，比较运行前后的变化。
+处理超时和错误响应|选修 · 软硬件接口练习：处理超时和错误响应。跑通一组完整操作，保留输出或截图。
+对照 Python CPU 的状态|选修 · 软硬件接口练习：对照 Python CPU 的状态。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 选修 · 软硬件接口|无开发板也能单步验证通信。保存可重复的测试步骤。
+复盘与补课|选修 · 软硬件接口：检查是否能做到「无开发板也能单步验证通信」。记录一个问题及解决办法。
+#
+选修 · FPGA CPU
+用 Verilog 描述寄存器|选修 · FPGA CPU练习：用 Verilog 描述寄存器。画一张草图，标出输入和预期结果。
+实现加法器和选择器|选修 · FPGA CPU练习：实现加法器和选择器。用最小的输入样例验证，记下中间值。
+实现最小取指译码循环|选修 · FPGA CPU练习：实现最小取指译码循环。接入前一天的成果，比较运行前后的变化。
+仿真 LDI、ADD、HALT|选修 · FPGA CPU练习：仿真 LDI、ADD、HALT。跑通一组完整操作，保留输出或截图。
+比较逐拍寄存器轨迹|选修 · FPGA CPU练习：比较逐拍寄存器轨迹。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 选修 · FPGA CPU|仿真输出 8，有板可用 LED 验证。保存可重复的测试步骤。
+复盘与补课|选修 · FPGA CPU：检查是否能做到「仿真输出 8，有板可用 LED 验证」。记录一个问题及解决办法。
+#
+选修 · FPGA 图形
+确定显存大小与读写端口|选修 · FPGA 图形练习：确定显存大小与读写端口。画一张草图，标出输入和预期结果。
+仿真像素地址发生器|选修 · FPGA 图形练习：仿真像素地址发生器。用最小的输入样例验证，记下中间值。
+实现清屏和点绘命令|选修 · FPGA 图形练习：实现清屏和点绘命令。接入前一天的成果，比较运行前后的变化。
+模拟视频行场时序|选修 · FPGA 图形练习：模拟视频行场时序。跑通一组完整操作，保留输出或截图。
+比对整帧像素和扫描边界|选修 · FPGA 图形练习：比对整帧像素和扫描边界。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 选修 · FPGA 图形|仿真生成与 Python 一致的测试图。保存可重复的测试步骤。
+复盘与补课|选修 · FPGA 图形：检查是否能做到「仿真生成与 Python 一致的测试图」。记录一个问题及解决办法。
+#
+选修 · 系统联调
+将串口接到调试接口模型|选修 · 系统联调练习：将串口接到调试接口模型。画一张草图，标出输入和预期结果。
+加载绘图测试程序|选修 · 系统联调练习：加载绘图测试程序。用最小的输入样例验证，记下中间值。
+比较 CPU 和 GPU 状态|选修 · 系统联调练习：比较 CPU 和 GPU 状态。接入前一天的成果，比较运行前后的变化。
+按板卡手册选配视频输出|选修 · 系统联调练习：按板卡手册选配视频输出。跑通一组完整操作，保留输出或截图。
+整理硬件差异和故障记录|选修 · 系统联调练习：整理硬件差异和故障记录。写下预期结果和实际结果，修复不一致的地方。
+周验收 · 选修 · 系统联调|完成仿真对照报告或实板显示演示。保存可重复的测试步骤。
+复盘与补课|选修 · 系统联调：检查是否能做到「完成仿真对照报告或实板显示演示」。记录一个问题及解决办法。`.split('\n#\n').map(x=>x.split('\n'))
+const $=id=>document.getElementById(id),key='mycpu8.daily.v1',pad=n=>String(n).padStart(2,'0')
+function iso(d=new Date()){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+const total=plan.length*7
+function extend(s){
+ while(s.days.length<total)s.days.push({note:'',done:''})
+ return s
+}
+const today=()=>iso(),valid=s=>s&&s.version===1&&typeof s.start==='string'&&/^(20\d\d)-\d\d-\d\d$/.test(s.start)&&iso(new Date(s.start+'T12:00:00'))===s.start&&Array.isArray(s.days)&&[84,total].includes(s.days.length)&&s.days.every(d=>d&&typeof d.note==='string'&&typeof d.done==='string'&&(!d.done||/^\d{4}-\d\d-\d\d$/.test(d.done)))
+let data={version:1,start:today(),days:Array.from({length:total},()=>({note:'',done:''}))},blocked=false
+function save(){
+ try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(data));$('save').textContent='已自动保存到本机';$('warn').textContent=''}
+ catch{$('warn').textContent='浏览器无法保存或原记录异常。请在关闭前导出备份。';$('save').textContent='仅保留在本页'}
+}
+try{let old=localStorage.getItem(key);if(old!==null){let obj=JSON.parse(old);if(valid(obj))data=extend(obj);else blocked=true}}catch{blocked=true}
+const dateAt=i=>{let d=new Date(data.start+'T12:00:00');d.setDate(d.getDate()+i);return d}
+const num=()=>Math.round((Date.parse(today())-Date.parse(data.start))/86400000)
+const label=i=>iso(dateAt(i)).slice(5).replace('-','/')+' 周'+'日一二三四五六'[dateAt(i).getDay()]
+const count=(i,n)=>data.days.slice(i,i+n).filter(d=>d.done).length
+let current=0
+function button(parent,html,cls,click,tip){
+ let b=document.createElement('button');b.innerHTML=html;b.className=cls;b.onclick=click;b.title=tip;b.setAttribute('aria-label',tip);$(parent).appendChild(b)
+}
+function go(i,focus=false){
+ current=Math.max(0,Math.min(total-1,i))
+ const w=Math.floor(current/7),n=count(0,total),d=data.days[current],t=num(),[name,detail]=plan[w][current%7+1].split('|')
+ $('score').textContent='已完成 '+n+' / '+total+' 天'
+ $('percent').textContent=Math.round(n/total*100)+'%'
+ $('bar').style.width=n/total*100+'%'
+ $('startBtn').textContent='开始日 '+data.start
+ $('todayBtn').textContent=t<0?'尚未开始':t>=total?'计划已到期':'回到今天'
+ $('todayBtn').disabled=t<0||t>=total
+ $('weeks').replaceChildren();$('list').replaceChildren();$('map').replaceChildren()
+ ;['基础硬件','处理器与汇编','MyOS 命令行','显存与显示器','二维图形算法','MyGPU-8','输入与窗口','MyOS 桌面','FPGA 选修'].forEach((v,k)=>{
+ let x=k*28,idx=data.days.findIndex((a,j)=>j>=x&&j<x+28&&!a.done)
+ button('weeks','0'+(k+1)+'　'+v+'<small>第 '+(4*k+1)+'–'+(4*k+4)+' 周　·　'+count(x,28)+'/28 天</small>',Math.floor(w/4)===k?'on':'',()=>go(idx<0?x:idx),v)
+ })
+ $('prev').disabled=w===0;$('next').disabled=w===plan.length-1
+ $('week').textContent='第 '+(w+1)+' 周 / '+plan.length
+ $('range').textContent=label(w*7)+' — '+label(w*7+6)
+ $('goal').textContent=plan[w][0]
+ data.days.forEach((day,j)=>{
+ const title=plan[Math.floor(j/7)][1+j%7].split('|')[0],tip='第 '+(j+1)+' 天 '+label(j)+' '+title+(day.done?' 已完成':' 未完成')
+ if(Math.floor(j/7)===w)button('list','<i>'+(day.done?'✓':pad(j+1))+'</i><span>'+title+'<small>'+label(j)+(j===t?' · 今天':'')+(day.note?' · 有笔记':'')+'</small></span>'+(day.done?'已完成':'›'),(day.done?'done ':'')+(j===current?'active':''),()=>go(j,true),tip)
+ if(Math.floor(j/28)===Math.floor(current/28))button('map',j+1,(day.done?'checked ':'')+(j===current?'chosen ':'')+(j===t?'today':''),()=>go(j,true),tip)
+ })
+ $('when').textContent='第 '+(current+1)+' 天 · '+label(current)
+ $('duration').textContent=current%7===6?'建议 60–90 分钟':'建议 2–3 小时'
+ $('title').textContent=name;$('detail').textContent=detail;$('note').value=d.note
+ $('stamp').textContent=d.done?'打卡于 '+d.done:''
+ $('check').textContent=d.done?'✓ 已完成 · 点击撤销':'完成学习，打卡 ✓'
+ $('count').textContent='本周 '+count(w*7,7)+' / 7'
+ $('resume').disabled=n===total;$('resume').textContent=n===total?'252 天全部完成！':'下一个未完成任务 →'
+ if(focus&&innerWidth<=800)$('daily').scrollIntoView({block:'start'})
+}
+$('note').oninput=()=>{data.days[current].note=$('note').value;save()}
+$('check').onclick=()=>{let d=data.days[current];d.done=d.done?'':today();save();go(current)}
+$('prev').onclick=()=>go((Math.floor(current/7)-1)*7)
+$('next').onclick=()=>go((Math.floor(current/7)+1)*7)
+$('todayBtn').onclick=()=>go(num(),true)
+$('resume').onclick=()=>{for(let j=1;j<=total;j++){let k=(current+j)%total;if(!data.days[k].done)return go(k,true)}}
+$('startBtn').onclick=()=>{$('date').value=data.start;$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close()
+$('form').onsubmit=e=>{e.preventDefault();data.start=$('date').value;save();$('dlg').close();go(num())}
+$('backup').onclick=()=>{
+ let a=document.createElement('a');a.download='MyCPU-8-'+today()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{const obj=JSON.parse(await f.text());if(!valid(obj))throw Error()
+ if(confirm('备份中已完成 '+obj.days.filter(d=>d.done).length+' 天。确定替换当前笔记、打卡和开始日期吗？')){data=extend(obj);blocked=false;save();go(num())}}
+ catch{alert('请使用本页面导出的完整 JSON 备份，原有记录已保留。')}finally{e.target.value=''}
+}
+save();go(num())
+let last=today()
+setInterval(()=>{if(last!==today()){last=today();go(current)}},30000)
+</script>
+</html>

@@ -38,22 +38,19 @@ flowchart LR
 
 **容易混淆的两件事。** `True == 1` 成立，但 `isinstance(1, bool)` 为假。项目只接受布尔值。类型注解提供提示，真正拒绝非法输入的是运行时检查。
 
-### 两份 Bit 代码如何选
+### 统一使用一个 Bit
 
-| 文件 | 翻转 | 非法写入 | 适用练习 |
-| --- | --- | --- | --- |
-| [cpu/bit.py](../cpu/bit.py) | flip() | TypeError | 运算符重载和基础测试 |
-| [练习版 Bit](../cpu/test/test_clase_bit2.py) | toggle() | ValueError | 与 LogicGate 搭配 |
+正式代码在 [core/bit.py](../core/bit.py)。`flip()` 和早期练习中的 `toggle()` 都修改当前对象。逻辑运算 `~a` 会返回另一个 Bit，保留 a 的原值。
 
-两个类即使同名也是不同类型。下面从项目根目录运行，沿用逻辑门模块导入的练习版。
+构造和写入只接受 `True` 或 `False`。整数 0 和 1 也会触发 `TypeError`。对照[练习原稿](learning/Bit练习原稿.md)时，注意旧版捕获的是 `ValueError`。
 
 ```python
-from cpu.test.logic_gate import Bit
+from core.bit import Bit
 
 a = Bit(True)
 try:
     a.write(10)
-except ValueError as error:
+except TypeError as error:
     print(error)
 assert a.read() is True
 ```

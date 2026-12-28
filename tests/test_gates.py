@@ -1,9 +1,7 @@
 import unittest
 
-if __package__:
-    from .logic_gate import Bit, LogicGate
-else:
-    from logic_gate import Bit, LogicGate
+from core.bit import Bit
+from digital.gates import LogicGate
 
 
 class LogicGateTests(unittest.TestCase):

@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>硬件实验室 · MyCPU-8</title>
+<style>
+:root{--ink:#202a32;--sub:#546371;--muted:#687986;--line:#d8dfe5;--rule:#e5eaed;--soft:#f5f7f8;--sel:#e7f3f1;--accent:#11685f;--high:#008a71;--low:#8595a5;--purple:#5754a4;--mono:'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;font:15px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;color:var(--ink);background:var(--soft);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,select{border:1px solid var(--line);background:white;border-radius:7px;padding:0 13px;font-size:14px;font-weight:500;display:inline-flex;gap:7px;justify-content:center;align-items:center;min-height:36px;white-space:nowrap;line-height:1.3}button{touch-action:manipulation}button:not(:disabled):hover,select:hover{border-color:#a6b9be;background:#f1f5f6}button:disabled{cursor:default;opacity:.44}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #25958b;outline-offset:2px}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:not(:disabled):hover{background:#085950;color:white;border-color:#085950}.bare{background:transparent;border-color:transparent;color:var(--sub);padding:0 8px}.bare:hover:not(:disabled){border-color:transparent;background:#edf2f3}.mini{font-size:13px;min-height:32px;padding:0 10px}.link{background:none;border:0;color:var(--accent);padding:1px 4px;font-weight:600;min-height:30px}.icon{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.square{width:33px;min-height:32px;padding:0}.row,.between,.brand,.top,.caption,.heading,.legend,.field{display:flex;align-items:center;gap:10px}.between,.top,.heading{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}.muted,small{color:var(--sub)}small{font-size:13px}.mono,code,pre{font-family:var(--mono);font-variant-numeric:tabular-nums}.mono{letter-spacing:.01em}.frame{width:min(1500px,100%);margin:auto;padding:0 clamp(20px,3.6vw,58px)}header{background:#fff;border-bottom:1px solid var(--line)}.top{min-height:69px;gap:24px}.brand{font-size:19px;letter-spacing:.3px;font-weight:700;white-space:nowrap;gap:11px}.brand svg{width:36px;height:36px}.brand span{line-height:1.2}.brand small{display:block;font:600 11px/1.3 var(--mono);letter-spacing:1.4px;margin-top:3px;color:var(--muted)}nav{display:flex;gap:clamp(3px,1.4vw,24px);align-self:stretch}nav button{padding:0 12px;position:relative;color:var(--sub);font-size:15px;gap:8px;border:0;border-radius:0}nav button:hover:not(:disabled){background:#f6f9f9}nav .current{color:var(--accent);font-weight:650}nav .current:after{content:'';position:absolute;bottom:-1px;left:6px;right:6px;height:3px;border-radius:2px;background:var(--accent)}nav .icon{width:20px;height:20px}.heading{margin:27px 0 22px;gap:18px}.heading h1{font-size:26px;line-height:1.35;letter-spacing:.4px}.heading p{color:var(--sub);font-size:14px;margin-top:6px}.caption{gap:13px}.caption .mono{font-size:13px;color:var(--muted);font-weight:500;padding:1px 0 0}.heading button{min-height:38px}.heading .primary{padding:0 16px}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,378px);gap:20px;align-items:start;padding-bottom:36px}.stack{display:grid;gap:18px;min-width:0}.panel{background:white;border:1px solid var(--line);border-radius:10px;min-width:0}.panel h2,.panel h3{font-size:16px;line-height:1.45;font-weight:650}.panel h2{display:flex;gap:9px;align-items:center}.panel h2 .icon{color:var(--accent);width:19px;height:19px}.bar{min-height:60px;padding:11px 18px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}.seg{display:inline-flex;background:#f0f3f5;gap:2px;padding:3px;border-radius:8px}.seg button{min-height:31px;font-size:13px;border:1px solid transparent;padding:0 13px;color:var(--sub);background:transparent;gap:6px}.seg .icon,.mini .icon{width:16px;height:16px}.seg .active,.seg .active:hover:not(:disabled){background:white;border-color:#d4dfe1;color:var(--accent);font-weight:650}.status{font-size:13px;color:var(--accent);gap:8px}.dot{border-radius:50%;background:var(--high);width:7px;height:7px;box-shadow:0 0 0 4px #e6f4ef}.divider{width:1px;height:18px;background:var(--line);margin:0 3px}.surface{background-color:#fafcfd;background-image:radial-gradient(circle,#dce3e8 .9px,transparent 1.1px);background-size:18px 18px;background-position:center;overflow:auto;overscroll-behavior-inline:contain}.drawing{display:block;margin:auto;width:100%;height:auto;max-height:535px;min-height:300px;user-select:none;-webkit-user-select:none}.drawing text{font-family:inherit;fill:var(--ink);pointer-events:none}.drawing .code{font-family:var(--mono);font-weight:600}.drawing .label{font-size:15px;fill:var(--sub)}.drawing .click,.drawing .pin,.drawing .cut{cursor:pointer}.drawing :focus{outline:none}.drawing :focus-visible .focus,.drawing .click:hover .focus{stroke:#16877e;stroke-width:2.5}.drawing .pin:hover .halo,.drawing .pin:focus-visible .halo{fill:#fce5b5;stroke:#a56a16;stroke-width:1.5}.drawing .cut:hover path:first-child,.drawing .cut:focus-visible path:first-child{stroke:#f7b55c;stroke-opacity:.55}.board-foot{padding:9px 19px;border-top:1px solid var(--rule);min-height:48px;flex-wrap:wrap;color:var(--sub);font-size:13px}.legend{gap:18px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:7px}.sample{width:22px;height:3px;border-radius:3px;display:inline-block;background:var(--low);position:relative}.sample.on{background:var(--high)}.sample:after{content:'';position:absolute;top:-2px;left:8px;border-radius:50%;width:7px;height:7px;background:inherit}.zoom{gap:4px}.zoom button{min-height:27px;font-size:12px}.zoom .icon{width:16px;height:16px}.board.big{position:fixed;inset:12px;background:#fff;z-index:5;display:flex;flex-direction:column;box-shadow:0 0 0 20px #eaf0f2;overflow:auto}.big .surface{flex:1;min-height:230px;display:flex}.big .drawing{max-height:100%;min-height:0;flex:none}.quick{display:none}.box{padding:19px 21px}.box-title{margin-bottom:15px}.table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.table th{font-size:13px;font-weight:600;color:var(--sub);background:var(--soft);height:34px}.table th:first-child{border-radius:5px 0 0 5px}.table th:last-child{border-radius:0 5px 5px 0}.table td{font-family:var(--mono);padding:0;height:37px;border-bottom:1px solid #edf0f2}.table tbody tr:last-child td{border:0}.table .now{background:var(--sel);color:var(--accent);font-weight:700}.table .now td:first-child{box-shadow:inset 3px 0 var(--accent)}.table .match{cursor:pointer}.table .match:hover{background:#f0f5f6}.table .now:hover{background:#dcefea}.table .result-cell{border-left:1px solid var(--rule)}.table .diff{color:#aa5127;text-decoration:underline;text-decoration-style:dotted}.compact td{height:32px}.truth small{font-size:12px}.lesson .box-title{margin-bottom:14px}.lesson .steps{display:flex;gap:5px;align-items:center}.steps i{display:block;width:17px;height:4px;border-radius:3px;background:var(--rule)}.steps .filled{background:#55a89b}.steps .here{background:var(--accent)}.lesson h3{font-size:16px}.lesson p,.explain{font-size:14px;color:var(--sub);line-height:1.78}.lesson p{margin:8px 0 12px}.task{padding:10px 12px;background:#f2f6f8;border-radius:6px;display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#405263;line-height:1.65}.task.done{background:var(--sel);color:var(--accent)}.task .icon{width:16px;height:16px;margin-top:2px}.lesson .bottom{margin-top:14px}.lesson .bottom .row{gap:5px}.reading{padding:18px 23px}.reading .label,.read-label{color:var(--sub);font-size:13px;display:block;margin-bottom:6px}.read-main{display:flex;align-items:center;justify-content:space-between;gap:18px}.answer{font:600 26px/1.4 var(--mono);letter-spacing:.01em}.answer b{color:var(--accent)}.bits{display:flex;align-items:center;gap:8px}.bit{display:inline-grid;place-items:center;min-width:38px;height:41px;font:600 21px var(--mono);color:#536674;border:1px solid var(--line);border-radius:6px;background:#f6f8fa}.bit.one{color:var(--accent);border-color:#b8ded4;background:#e4f5ef}.calc{display:flex;gap:30px;flex-wrap:wrap;align-items:center}.formula{font:15px/1.75 var(--mono);color:#3e4e5b;white-space:nowrap}.formula b{color:var(--accent)}.read-note{font-size:14px;line-height:1.7;color:var(--sub);margin-top:13px;border-top:1px solid var(--rule);padding-top:12px}.wire-tools{background:#fff;padding:11px 16px;border-top:1px solid var(--rule);display:grid;gap:9px}.wire-tools p{color:var(--accent);font-size:14px}.wire-tools .warn,.warn{color:#9a481a}.wire-tools button{padding:0 9px}.gate-pick{padding:10px 16px;display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--rule)}.gate-pick button{font:600 13px var(--mono);min-height:32px;flex:1;padding:0 9px}.gate-pick .active,button.chosen{background:var(--sel);color:var(--accent);border-color:#a2cec5}.field select{min-height:34px}.field span{color:var(--sub);font-size:13px}.field input,textarea{border:1px solid #becbd4;border-radius:6px;padding:6px 9px;background:#fff}.field input{width:78px;font-family:var(--mono);line-height:1.3}.alu-input{padding:16px 20px;border-bottom:1px solid var(--rule)}.bitgrid{display:grid;grid-template-columns:64px repeat(8,minmax(39px,1fr));align-items:center;gap:8px;min-width:484px}.alu-sheet{padding:20px;overflow:auto}.bitgrid>*{display:grid;place-items:center;gap:2px;padding:0;min-width:0}.bitgrid button{font:600 18px/1.3 var(--mono);min-height:41px;border-color:#d7e0e5}.bitgrid .tag{color:var(--sub);font-size:13px}.bitgrid button.col{font-size:13px;background:transparent;color:var(--sub);min-height:30px;border-color:transparent}.bitgrid .one{background:#e2f4ee;color:var(--accent);border-color:#98cbbf}.bitgrid .out{font:600 21px/1.4 var(--mono);min-height:40px;background:white;border:1px solid var(--line);border-radius:6px}.bitgrid .out.one{color:white;background:var(--accent);border-color:var(--accent)}.bitgrid .carry{font:500 14px var(--mono);color:#64778a}.bitgrid .carry.hot{color:var(--purple);font-weight:700}.bitgrid .selected{box-shadow:inset 0 -3px #877cc1}.bitgrid .boundary{grid-column:1/-1;background:#c7d3d9;height:1px;margin:3px 0}.detail{padding:14px 18px;border-top:1px solid var(--rule);background:#f8fafb;color:var(--sub);font-size:14px;border-radius:0 0 10px 10px}.flags{display:flex;gap:20px;flex-wrap:wrap}.flags b{font-family:var(--mono);font-size:18px;margin-left:6px;color:var(--accent)}.data{font:600 20px/1.6 var(--mono);letter-spacing:2px}.ops{flex-wrap:wrap}.run-controls{padding:12px 16px}.run-controls .row{gap:7px;flex-wrap:wrap}.run-controls select{font-size:13px;padding:0 5px}.run-controls button{padding:0 11px}.phases{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.phases b{font-weight:500;padding:3px 7px;border-radius:5px}.phases .active{background:var(--sel);color:var(--accent);font-weight:650}.phases .icon{width:14px;height:14px}.cpu-status{border-top:1px solid var(--rule);padding:15px 19px}.cpu-status p{font-size:14px;line-height:1.7;margin-top:9px}.program{padding:17px 16px}.program .box-title{margin:0 2px 12px}.program select{width:100%;margin-bottom:12px}.rom{overflow:auto;max-height:244px}.rom .table td,.rom .table th{height:32px;font-size:13px;padding:0 6px}.rom .table td:nth-child(2),.rom .table th:nth-child(2){text-align:left}.rom .table td:first-child{color:var(--muted)}.rom .table td:last-child{color:#647381}.io{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);display:flex;align-items:baseline;gap:16px}.io span{font-size:13px;color:var(--sub);flex:none}.io strong{font:600 18px/1.6 var(--mono);color:var(--accent);word-break:break-word;max-height:72px;overflow:auto}.io strong.empty{font:400 13px/1.6 inherit;color:var(--muted);font-size:13px}.decode{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.decode>span{text-align:center;flex:1}.decode b{display:block;font:600 16px/2 var(--mono);color:var(--purple);background:#f1effa;border-radius:5px;padding:0 8px}.decode>span:nth-child(even) b{background:#e5f4f0;color:var(--accent)}.decode small{font-size:12px;display:block;margin-top:6px;white-space:nowrap}dialog{color:var(--ink);border:1px solid var(--line);background:white;max-width:min(690px,94vw);max-height:90vh;border-radius:13px;padding:0;width:100%;box-shadow:0 15px 70px #0e28302b}dialog::backdrop{background:#1426316b}dialog .dialog-title{position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid var(--line);padding:16px 22px}dialog h2{font-size:19px}dialog h3{font-size:16px;margin:18px 0 6px}dialog p,dialog li,dialog summary{font-size:14px;line-height:1.8;color:var(--sub)}dialog summary{font-weight:650;color:var(--accent);margin-top:12px}dialog .contents{padding:18px 23px 23px}dialog ol{padding-left:21px}dialog li{margin:9px 0}dialog .table td{font-size:13px;font-family:inherit;padding:3px 6px}dialog .table td:nth-child(2){font-family:var(--mono);white-space:nowrap}dialog .table td:last-child{text-align:left}textarea{width:100%;resize:vertical;line-height:1.6;font-family:var(--mono);margin:10px 0 4px;tab-size:4}#error{color:#9e421f;font-size:14px;margin:6px 0}.memscroll{overflow:auto;max-height:52vh;margin-top:16px}.ram{min-width:550px;display:grid;grid-template-columns:repeat(17,1fr);gap:3px;text-align:center;font:13px/1.9 var(--mono)}.ram b{background:#f0f4f6;border-radius:3px}.ram .written{color:var(--accent);background:var(--sel);font-weight:700}.ram .recent{outline:2px solid var(--accent);border-radius:3px}.space{margin-top:12px}
+@media(min-width:1450px){.heading{margin:32px 0 24px}.drawing{min-height:420px}.table td{height:40px}.compact td{height:34px}}
+@media(max-width:1120px){.frame{padding:0 22px}.layout{gap:15px;grid-template-columns:minmax(0,1fr) 305px}.top{gap:12px}nav{gap:4px}nav button{padding:0 10px}.stack{gap:15px}.reading,.box{padding:16px}.read-main{gap:13px;flex-wrap:wrap}.calc{gap:20px}.bar{padding:10px 13px}.board-foot{padding:9px 14px}.legend{gap:13px}.drawing{min-height:289px}.drawing.full{min-width:620px}.answer{font-size:23px}.calc .formula{font-size:14px}.heading{margin:23px 0 18px}.cpu-status{padding:14px}.run-controls .row{gap:5px}.run-controls button{padding:0 8px}}
+@media(max-width:940px){.top{flex-wrap:wrap;gap:0;padding-top:12px}.brand svg{width:33px;height:33px}.brand{font-size:18px}nav{order:3;width:100%;height:49px;margin-top:5px;justify-content:space-between}nav button{flex:1}.layout{grid-template-columns:minmax(0,1fr)}aside.stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.heading h1{font-size:24px}.drawing.full{min-width:0}.heading{margin:19px 0 16px}.reading{padding:16px 20px}.drawing{min-height:0}.heading button{padding:0 10px}.alu-info{grid-column:span 1}.run-controls{padding:10px 16px}}
+@media(max-width:680px){.frame{padding:0 12px}.brand small{display:none}.top{min-height:58px}nav{gap:1px;height:44px;margin:7px -4px 0;width:calc(100% + 8px)}nav button{font-size:13px;gap:0;padding:0 4px}nav .icon{display:none}.heading{flex-wrap:wrap;gap:9px;margin:16px 1px 13px}.heading h1{font-size:22px}.heading p{font-size:13px;margin-top:4px}.heading .row{gap:6px}.heading button,.heading .primary{min-height:33px;padding:0 10px;font-size:13px}.heading .icon{width:15px;height:15px}.caption{gap:8px}.caption .mono{font-size:12px}.layout,.stack{gap:12px}aside.stack{grid-template-columns:minmax(0,1fr)}.bar{min-height:50px;gap:6px;padding:8px 10px}.seg button{padding:0 8px}.seg{padding:2px}.status{font-size:12px;gap:6px}.status .divider,.status .dot{display:none}.surface{background-size:14px 14px}.drawing{min-height:192px}.drawing.full,.drawing.cpu{min-width:600px}.manual .drawing{min-width:655px}.board-foot{font-size:12px;padding:7px 10px;gap:6px}.legend{gap:10px}.legend span{gap:4px}.sample{width:16px}.sample:after{left:4px}.zoom .square{width:26px}.zoom button{padding:0 5px}.zoom{gap:1px}.quick{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;border-top:1px solid var(--rule)}.quick button{min-height:34px}.read-main{gap:12px}.reading{padding:14px}.formula,.calc .formula{font-size:13px}.answer{font-size:21px}.read-note{font-size:13px;margin-top:10px;padding-top:9px}.bit{font-size:18px;min-width:30px;height:34px}.bits{gap:5px}.calc{gap:10px}.box-title{margin-bottom:12px}.wire-tools{padding:10px}.wire-tools .row{gap:6px}.wire-tools p{font-size:13px}.field{gap:5px}.field input{width:67px}.alu-input,.alu-sheet{padding:12px}.gate-pick{padding:8px 10px}.gate-pick button{font-size:12px;min-height:32px}.phases{gap:3px}.phases b{padding:2px 5px}.cpu-status small{font-size:12px}.run-controls{gap:6px}.run-controls button{font-size:13px}.run-controls .icon{width:16px}.decode{gap:5px}.decode b{font-size:14px}.decode small{font-size:11px}.dialog-title,.contents{padding:13px!important}.task{font-size:13px}.board.big{inset:4px}.big .surface{align-items:center}.big .drawing{min-height:200px}.big .drawing.full,.big .drawing.cpu{min-height:270px}.big .drawing.manual{min-height:290px}}
+@media(max-width:388px){.seg .icon,.status .state-label{display:none}.seg button{padding:0 7px}.bar{padding:7px}.legend{gap:7px}.zoom button{padding:0 3px}.quick{gap:6px}.gate-pick button{padding:0 5px}}
+@media(min-width:941px) and (max-height:900px){
+ .heading{margin:18px 0 16px}.heading h1{font-size:24px}.heading p{margin-top:4px}
+ .top{min-height:62px}.stack{gap:14px}.bar{min-height:53px;padding-block:8px}
+ .board:not(.big) .drawing{max-height:clamp(310px,45vh,402px)}
+ .board-foot{min-height:42px;padding-block:6px}.reading{padding-block:15px}.read-note{margin-top:9px;padding-top:9px}
+ .box{padding-block:16px}.box-title{margin-bottom:11px}.compact td{height:30px}.lesson p{margin:7px 0 10px}.lesson .bottom{margin-top:11px}
+}
+@media(max-width:680px){
+ .board .drawing{min-width:calc(545px * var(--scale))}
+ .board.manual .drawing,.board .drawing.full,.board .drawing.cpu{min-width:calc(665px * var(--scale))}
+ .surface{scrollbar-width:thin}
+ .board .quick{flex-wrap:wrap;gap:7px}.quick small{font-size:12px}.board .quick button{padding:0 10px}
+ .bitgrid{grid-template-columns:46px repeat(8,minmax(27px,1fr));min-width:287px;gap:3px}.bitgrid button{font-size:15px;min-height:36px}
+ .bitgrid .tag{font-size:12px}.bitgrid .out{font-size:17px;min-height:36px}.alu-sheet{padding:12px 6px}
+}
+@media(min-width:681px){.pan-tip{display:none}}
+</style>
+</head>
+<body>
+<header><div class="frame"><div class="top"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#11685f"/><g fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h9m-9 10h9m11-5h10M12 9h4a9 9 0 0 1 0 18h-4z"/><circle cx="5" cy="13" r="1.4"/><circle cx="5" cy="23" r="1.4"/><circle cx="31" cy="18" r="1.4"/></g></svg><span>硬件实验室<small>MyCPU-8</small></span></div><nav id="nav" aria-label="实验切换"></nav><button class="bare" id="help" data-action="help"></button></div></div></header>
+<main class="frame"><div id="heading" class="heading"></div><div class="layout"><div id="bench" class="stack"></div><aside class="stack" id="side"></aside></div></main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="between dialog-title"><h2 id="dialog-title"></h2><button class="bare square" id="close" data-action="close" aria-label="关闭"></button></div><div class="contents" id="contents"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const symbols={
+ gate:'M2 8h5M2 16h5m12-4h3M7 4h4a8 8 0 0 1 0 16H7z',half:'M2 8h4M2 16h4m12-8h4m-4 8h4M6 4h12v16H6zM9 12h6m-3-3v6',full:'M2 2h8v8H2zM14 14h8v8h-8zM10 6h8v8M6 10v8h8',alu:'M3 4h5l4 5 4-5h5v12l-9 5-9-5z',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',next:'M4 12h16m-6-6 6 6-6 6',right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',expand:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',shrink:'M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5',plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12m0-12L6 18',wire:'M3 4h5v5H3zM16 15h5v5h-5zM8 6.5h5v11h3',show:'M2 12q10-16 20 0-10 16-20 0zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',table:'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10m5-10v10',check:'m5 12 5 5L20 6',target:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9M16 12a4 4 0 1 1-4-4 4 4 0 0 1 4 4',undo:'m8 4-5 5 5 5M3 9h12a6 6 0 1 1 0 12h-5',play:'M6 4v16l14-8z',step:'M4 5v14l11-7zM19 5v14',pause:'M7 5v14M17 5v14',clock:'M2 16h5V7h10v9h5',code:'m7 6-6 6 6 6m10-12 6 6-6 6m-4-14-4 16',ram:'M2 5h20v12H2zM5 9v4m5-4v4m4-4v4m5-4v4M6 17v3m6-3v3m6-3v3',edit:'m15 5 4 4M3 21l5-1L22 6l-4-4L4 16z'};
+function icon(key){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[key]}"/></svg>`}
+function btn(action,label,symbol='',cls='bare',attrs=''){return `<button type="button" class="${cls}" data-action="${action}" ${attrs}>${symbol?icon(symbol):''}${label}</button>`}
+function tool(action,symbol,title,disabled=false){return btn(action,'',symbol,'bare square',`title="${title}" aria-label="${title}" ${disabled?'disabled':''}`)}
+const binary=(n,len=8)=>n.toString(2).padStart(len,'0');
+const hex=(n,len=2)=>n.toString(16).toUpperCase().padStart(len,'0');
+const range=n=>Array.from({length:n},(_,i)=>i);
+const digit=v=>v==null?'—':v;
+const gates={
+ AND:['与门','A ∧ B','只有两个输入都为 1，输出才为 1。',(a,b)=>a&b],
+ OR:['或门','A ∨ B','至少一个输入为 1，输出就是 1。',(a,b)=>a|b],
+ NOT:['非门','¬A','把唯一的输入反过来：0 变 1，1 变 0。',a=>1^a],
+ XOR:['异或门','A ⊕ B','两个输入不同时输出 1，相同时输出 0。',(a,b)=>a^b],
+ NAND:['与非门','¬(A ∧ B)','先做与运算，再取反。只有两个输入都为 1 时才输出 0。',(a,b)=>1^(a&b)],
+ NOR:['或非门','¬(A ∨ B)','把或门的结果取反。只有两个输入都为 0 时才输出 1。',(a,b)=>1^(a|b)],
+ XNOR:['同或门','¬(A ⊕ B)','把异或门的结果取反。两个输入相同时输出 1。',(a,b)=>1^(a^b)]
+};
+const logic=(op,a,b)=>gates[op][3](a,b);
+function half(a,b){return [logic('XOR',a,b),logic('AND',a,b)]}
+function full(a,b,cin){const [s1,c1]=half(a,b),[sum,c2]=half(s1,cin);return [sum,logic('OR',c1,c2)]}
+function alu(op,a,b){
+ const arithmetic=op==='ADD'||op==='SUB',bits=[];
+ let c=Number(op==='SUB'),value=0;
+ for(let i=0;i<8;i++){
+  const x=a>>i&1,y=b>>i&1,input=op==='SUB'?logic('NOT',y):y;
+  const [s,cout]=arithmetic?full(x,input,c):[logic(op,x,y),0];
+  bits.push({x,y,input,cin:c,s,cout});value|=s<<i;c=cout;
+ }
+ return {op,a,b,value,z:Number(value===0),c,bits,arithmetic};
+}
+const topics=[['gate','逻辑门','Logic Gates','拨动输入开关，看看七种逻辑门如何处理 0 和 1。'],['half','半加器','Half Adder','用异或门求本位和，用与门判断是否进位。'],['full','全加器','Full Adder','连接两个半加器和一个或门，把低位传来的进位也加进去。'],['alu','8 位 ALU','算术逻辑单元','把八个全加器串起来，观察进位如何从右向左传递。'],['cpu','教学 CPU','MyCPU-8','让一条指令走过取指、译码和执行，观察数据写到哪里。']];
+let page=1,gate='AND',zoom=100,big=false,selected=null,notice='',warning=false;
+const steps=[0,0,0,0,0];
+const experiments=range(3).map(()=>({values:{A:1,B:0,Cin:1},manual:false,wires:{},undo:[],checked:false}));
+const lab=()=>experiments[page];
+const isManual=()=>page<3&&lab().manual;
+const byte={op:'ADD',a:5,b:3,bit:0};
+let currentNet;
+function circuit(index){
+ const pins={},modules=[],inputs=[],lights=[],routes={},standard={};
+ function pin(id,x,y,label,out,owner){pins[id]={id,x,y,label,out,owner}}
+ function source(id,y,x=162){inputs.push(id);pin(id,x,y,id,true,null)}
+ function lamp(id,x,y,label){lights.push(id);pin(id,x,y,label,false,null)}
+ function part(id,type,x,y,title){
+  const block=type==='HA',inv=type==='NOT';
+  const ins=inv?['a']:['a','b'],outs=block?['s','c']:['y'];
+  modules.push({id,type,x,y,title,ins,outs});
+  ins.forEach((k,i)=>pin(`${id}.${k}`,x,y+(inv?0:i?27:-27),`${title} · ${k.toUpperCase()}`,false,id));
+  outs.forEach((k,i)=>pin(`${id}.${k}`,x+(block?158:195),y+(block?i?27:-27:0),`${title} · ${k.toUpperCase()}`,true,id));
+ }
+ function wire(from,to,bends=[]){standard[to]=from;routes[`${from}:${to}`]=bends}
+ if(index===0){
+  const unary=gate==='NOT';
+  source('A',unary?215:122);if(!unary)source('B',308);
+  part('g',gate,342,215,gates[gate][0]);lamp('Y',703,215,'输出 Y');
+  wire('A','g.a',unary?[]:[[257,122],[257,188]]);if(!unary)wire('B','g.b',[[257,308],[257,242]]);wire('g.y','Y');
+ }else if(index===1){
+  source('A',97);source('B',333);
+  part('x','XOR',347,124,'异或门');part('d','AND',347,306,'与门');
+  lamp('S',703,124,'本位和 S');lamp('C',703,306,'进位 C');
+  wire('A','x.a');wire('B','x.b',[[289,333],[289,151]]);
+  wire('A','d.a',[[226,97],[226,279]]);wire('B','d.b');
+  wire('x.y','S');wire('d.y','C');
+ }else{
+  source('A',92,139);source('B',146,139);source('Cin',215,139);
+  part('h1','HA',212,119,'半加器 1');part('h2','HA',500,119,'半加器 2');part('o','OR',482,320,'或门');
+  lamp('S',743,92,'本位和 S');lamp('C',743,320,'进位 Cout');
+  wire('A','h1.a');wire('B','h1.b');wire('h1.s','h2.a');wire('Cin','h2.b',[[440,215],[440,146]]);
+  wire('h1.c','o.b',[[408,146],[408,347]]);wire('h2.c','o.a',[[694,146],[694,243],[460,243],[460,293]]);
+  wire('h2.s','S');wire('o.y','C');
+ }
+ return {pins,modules,inputs,lights,routes,standard,index};
+}
+function solve(net,wires,values){
+ const data={...values},busy=new Set(),blocks=Object.fromEntries(net.modules.map(m=>[m.id,m]));
+ function read(id){
+  if(id in data)return data[id];
+  const p=net.pins[id];
+  if(!p.out)return data[id]=wires[id]?read(wires[id]):null;
+  const m=blocks[p.owner];
+  if(busy.has(m.id))throw Error('这条线会形成反馈环。组合电路不能让输出绕回自己的输入。');
+  busy.add(m.id);
+  const [a,b]=m.ins.map(k=>read(m.id+'.'+k));
+  const known=a!=null&&(m.ins.length===1||b!=null);
+  const out=!known?[]:m.type==='HA'?half(a,b):[logic(m.type,a,b)];
+  m.outs.forEach((k,i)=>data[m.id+'.'+k]=out[i]??null);
+  busy.delete(m.id);return data[id];
+ }
+ Object.keys(net.pins).forEach(read);return data;
+}
+function rowsFor(net,wires){
+ return range(1<<net.inputs.length).map(i=>{
+  const values=Object.fromEntries(net.inputs.map((k,j)=>[k,(i>>(net.inputs.length-j-1))&1]));
+  const d=solve(net,wires,values),result=net.lights.map(id=>d[id]);
+  const sum=Object.values(values).reduce((a,b)=>a+b,0);
+  const target=net.index===0?[logic(gate,values.A,values.B)]:[sum&1,sum>>1];
+  return {values,result,target,pass:result.every((v,j)=>v===target[j])};
+ });
+}
+let hintTarget=null;
+function tell(text='',warn=false,target=null){notice=text;warning=warn;hintTarget=target}
+function changeWires(wires){
+ const t=lab();
+ try{solve(currentNet,wires,t.values)}catch(e){tell(e.message,true);return false}
+ t.undo.push(t.wires);t.wires=wires;t.checked=false;selected=null;tell();return true;
+}
+function pickPin(id){
+ const pins=currentNet.pins,p=pins[id],prev=pins[selected];
+ if(!prev||prev===p){selected=prev?null:id;tell();return}
+ if(p.out===prev.out){selected=id;tell(`同类端口不能相连。已改选 ${p.label}，请再点一个${p.out?'输入':'输出'}端。`,true);return}
+ const [from,to]=p.out?[p,prev]:[prev,p];
+ if(changeWires({...lab().wires,[to.id]:from.id}))tell(`已连接：${from.label} → ${to.label}。`);
+}
+function checkWires(){
+ selected=null;const t=lab(),net=currentNet,missing=Object.keys(net.standard).filter(k=>!t.wires[k]);
+ if(missing.length){tell(`还差 ${missing.length} 根线，${net.pins[missing[0]].label} 没有信号。`,true);return}
+ const rows=rowsFor(net,t.wires),fail=rows.find(r=>!r.pass);t.checked=true;
+ if(!fail){tell(`${rows.length} 组输入全部通过！${page===1?'你已接好半加器。':'两个半加器已经组成全加器。'}`);return}
+ Object.assign(t.values,fail.values);
+ tell(`已切到出错的输入 ${Object.values(fail.values).join('、')}。应为 S=${fail.target[0]}、${page===1?'C':'Cout'}=${fail.target[1]}，实际为 ${fail.result.join('、')}。请检查接线。`,true);
+}
+function hint(){
+ const {pins,standard}=currentNet,w=lab().wires;
+ let to=Object.keys(standard).find(k=>!w[k]);
+ if(!to){if(rowsFor(currentNet,w).every(r=>r.pass)){checkWires();return}to=Object.keys(standard).find(k=>standard[k]!==w[k])}
+ selected=standard[to];tell(`已选中 ${pins[selected].label}，请点 ${pins[to].label} 的圆点。${w[to]?'这会替换原来的线。':''}`,false,to);
+}
+const level=v=>v==null?'#b6c2cb':v?'#008a71':'#8595a5';
+function text(x,y,content,size=16,attrs=''){return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${attrs}>${content}</text>`}
+function rect(x,y,w,h,r,fill,stroke='none',extra=''){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" ${extra}/>`}
+function circle(x,y,r,fill,stroke='none',extra=''){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" ${extra}/>`}
+function actionable(action,label,cls='click'){return `class="${cls}" data-action="${action}" tabindex="0" role="button" aria-label="${label}"`}
+function lever(p,v){
+ const {x,y,id}=p,small=page===2,w=small?106:120,left=x-w,cy=y;
+ return `<g ${actionable('toggle:'+id,`输入 ${id}：${v}，点击翻转`)} aria-pressed="${!!v}">
+ ${rect(left,cy-22,w,44,9,'#fff',v?'#79b9a9':'#bdc9d3','class="focus" stroke-width="1.6"')}
+ ${text(left+(small?19:23),cy+6,id,small?16:19,'class="code"')}
+ ${rect(x-64,cy-15,52,30,15,v?'#0b8870':'#d8e0e7')}
+ ${circle(x-(v?27:49),cy,11,'white',v?'none':'#c8d2dc')}
+ ${text(x-(v?49:27),cy+5,v,15,`class="code" style="fill:${v?'#fff':'#536371'}"`)}
+ </g>`;
+}
+function light(p,v){
+ const {x,y,label}=p,w=page===2?112:133;
+ return `<g>${text(x+w/2,y-42,label,17,'font-weight="600"')}
+ ${rect(x,y-28,w,56,10,'#fff',v?'#7dbead':'#bfccd6','stroke-width="1.6"')}
+ ${circle(x+35,y,20,v?'#dcf6ec':'#f0f3f6')}${circle(x+35,y,13,v?'#08ac84':'#d2dae1',v?'#00846c':'#a9b6bf','stroke-width="1.6"')}
+ ${v?circle(x+31,y-4,4,'#a2eedb'):''}${text(x+w-32,y+9,digit(v),27,`class="code" style="fill:${v?'#11685f':'#566775'}"`)}
+ </g>`;
+}
+function moduleArt(m,d){
+ const {id,type,x,y,title}=m;
+ if(type==='HA'){
+  return `<g transform="translate(${x} ${y})">${rect(0,-64,158,128,10,'#fff','#4b6278','stroke-width="2.3"')}
+  ${rect(34,-46,90,92,6,'#f0f6f7')}${text(79,-4,title,17,'font-weight="650"')}${text(79,21,id==='h1'?'HA₁':'HA₂',16,'class="code" style="fill:#5e7286"')}
+  ${['A','B','S','C'].map((k,i)=>text(i<2?19:139,i%2?33:-21,k,16,'class="code"')).join('')}</g>`;
+ }
+ const or=type.includes('OR'),xor=type.includes('X'),inv=type.startsWith('N')||type==='XNOR',not=type==='NOT';
+ const color=xor?'#5850a3':or?'#8a5b26':'#285770',bg=xor?'#f0eefc':or?'#fff4e4':'#e8f3fa';
+ const shape=not?'M35 -57L160 0 35 57Z':or?'M30 -53Q119 -55 160 0Q119 55 30 53Q75 0 30 -53Z':'M30 -53H107A53 53 0 0 1 107 53H30Z';
+ const pins=m.ins.map((k,i)=>`<path d="M0 ${not?0:i?27:-27}h${not?35:or?48:30}" stroke="${level(d[id+'.'+k])}" stroke-width="3.5"/>`).join('');
+ return `<g transform="translate(${x} ${y})">${pins}<path d="M${inv?176:160} 0H195" stroke="${level(d[id+'.y'])}" stroke-width="3.5"/>
+ <path d="${shape}" fill="${bg}" stroke="${color}" stroke-width="2.8" stroke-linejoin="round"/>
+ ${xor?`<path d="M17 -53Q62 0 17 53" stroke="${color}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`:''}${inv?circle(168,0,8,'white',color,'stroke-width="2.7"'):''}
+ ${text(not?79:or?98:90,7,type,type.length>3||not?19:22,`class="code" style="fill:${color}"`)}
+ ${text(95,80,title,17,'font-weight="550"')}</g>`;
+}
+function route(net,from,to){
+ const start=net.pins[from],end=net.pins[to];
+ let bends=net.routes[from+':'+to];
+ if(!bends){
+  if(end.x-start.x<42){const y=net.index===2?394:401;bends=[[start.x+18,start.y],[start.x+18,y],[end.x-23,y],[end.x-23,end.y]]}
+  else if(end.x-start.x>360){const y=net.index===2?381:402;bends=[[start.x+35,start.y],[start.x+35,y],[end.x-34,y],[end.x-34,end.y]]}
+  else{const x=Math.round((start.x+end.x)/2)+(end.y>start.y?-12:12);bends=[[x,start.y],[x,end.y]]}
+ }
+ return `M${start.x} ${start.y} `+bends.map(b=>'L'+b.join(' ')).join(' ')+` L${end.x} ${end.y}`;
+}
+function circuitArt(net,wires,d){
+ const {pins,inputs,modules,lights}=net,manual=isManual();
+ let paths='',junctions='';
+ for(const [to,from] of Object.entries(wires)){
+  const path=route(net,from,to),v=d[from];
+  paths+=`<g ${manual?actionable('cut:'+to,`拆除 ${pins[from].label} 到 ${pins[to].label}`,'cut'):''}><path d="${path}" fill="none" stroke="transparent" stroke-width="16"/><path d="${path}" fill="none" stroke="#fafcfd" stroke-width="8" pointer-events="none"/><path d="${path}" fill="none" stroke="${level(v)}" stroke-width="3.6" stroke-linejoin="round" ${v==null?'stroke-dasharray="7 6"':''} pointer-events="none"/></g>`;
+ }
+ if(net.index===1){
+  if(wires['x.a']==='A'&&wires['d.a']==='A')junctions+=circle(226,97,5.8,level(d.A));
+  if(wires['x.b']==='B'&&wires['d.b']==='B')junctions+=circle(289,333,5.8,level(d.B));
+ }
+ const ports=Object.values(pins).map(p=>{
+  const chosen=p.id===selected,v=d[p.id],connected=p.out?Object.values(wires).includes(p.id):!!wires[p.id];
+  const hinted=p.id===hintTarget;
+  if(!manual)return circle(p.x,p.y,4.8,'white',level(v),'stroke-width="2.9"');
+  return `<g ${actionable('pin:'+p.id,(p.out?'输出端 ':'输入端 ')+p.label,'pin')}><title>${p.label} · ${p.out?'输出':'输入'} ${digit(v)}</title>
+  ${circle(p.x,p.y,16,chosen||hinted?'#fce7b5':'transparent',chosen||hinted?'#ae691b':'none',`class="halo" stroke-width="2" ${hinted?'stroke-dasharray="5 3"':''}`)}
+  ${circle(p.x,p.y,8,chosen?'#b06017':connected?level(v):'#fff',chosen?'#914812':connected?'#fff':'#4d7085','stroke-width="2.6"')}
+  ${p.out?circle(p.x,p.y,3,connected||chosen?'#fff':'#4d7085'):''}</g>`;
+ }).join('');
+ const tags=net.index===2?text(435,77,`S₁ ${digit(d['h1.s'])}`,15,'class="code"')+text(365,188,`C₁ ${digit(d['h1.c'])}`,15,'class="code"')+text(642,212,`C₂ ${digit(d['h2.c'])}`,15,'class="code"'):'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="drawing ${net.index===2?'full':''}" viewBox="0 0 888 430" aria-label="${topics[page][1]}交互电路" role="group" style="width:${zoom}%;--scale:${zoom/100};${zoom>100?'max-height:none;':''}">${paths}${junctions}${inputs.map(id=>lever(pins[id],d[id])).join('')}${modules.map(m=>moduleArt(m,d)).join('')}${lights.map(id=>light(pins[id],d[id])).join('')}${tags}${ports}</svg>`;
+}
+const isa={
+ NOP:['','空操作，继续下一条'],LDI:['ri','将常数写入寄存器'],MOV:['rr','复制源寄存器的值'],ADD:['rr','目标加源，结果写回目标'],SUB:['rr','目标减源，结果写回目标'],
+ AND:['rr','按位与，写回目标'],OR:['rr','按位或，写回目标'],XOR:['rr','按位异或，写回目标'],NOT:['r','对目标逐位取反'],
+ LOAD:['ri','读取地址处的字节到寄存器'],STORE:['ri','把寄存器的值存到地址处'],JMP:['i','无条件跳转'],JZ:['i','零标志为 1 时跳转'],JC:['i','进位标志为 1 时跳转'],OUT:['r','输出一个无符号数'],HALT:['','停机，保留状态']
+};
+const opcodes=Object.keys(isa),regs='ABCD';
+const programs=[
+ ['加法 · 5 + 3',`LDI A, 5
+LDI B, 3
+ADD A, B
+OUT A
+HALT`,'第 3 条指令将 5 和 3 相加，A 变为 8，B 不变。OUT 只输出一次 8。'],
+ ['进位 · 255 + 1',`LDI A, 255
+LDI B, 1
+ADD A, B
+OUT A
+HALT`,'结果 256 需要九位。A 只留下低八位 0，Z 和 C 都变成 1。'],
+ ['内存 · 写入再读回',`LDI A, 5
+LDI B, 3
+ADD A, B
+STORE A, 16
+LDI A, 0
+LOAD C, 16
+OUT C
+HALT`,'STORE 把 8 写进 RAM 的 16 号地址。即使清空 A，LOAD 仍能从这里读回 8。'],
+ ['循环 · 从 3 倒数到 0',`LDI A, 3
+LDI B, 1
+loop: OUT A
+SUB A, B
+JZ end
+JMP loop
+end: OUT A
+HALT`,'每次输出后减 1。结果变成 0 时 JZ 跳到最后一次输出，得到 3、2、1、0。'],
+ ['累加 · 1 到 10',`LDI A, 0
+LDI B, 10
+LDI C, 1
+loop: ADD A, B
+SUB B, C
+JZ end
+JMP loop
+end: OUT A
+HALT`,'A 保存和，B 从 10 递减。每次 SUB 更新 Z，等到 B 为 0 就跳出循环，输出 55。']
+];
+function assemble(source){
+ const labels=new Map(),lines=[];
+ source.split(/\r?\n/).forEach((raw,i)=>{
+  let line=raw.split(/[;；#]/)[0].trim().toUpperCase();
+  const fail=message=>{throw Error(`第 ${i+1} 行：${message}`)};
+  const label=line.match(/^([A-Z_][A-Z0-9_]*)\s*:/);
+  if(label){if(labels.has(label[1]))fail('标签重复：'+label[1]);labels.set(label[1],lines.length);line=line.slice(label[0].length).trim()}
+  if(!line)return;
+  if(lines.length>=256)fail('程序存储器最多能放 256 条指令。');
+  const match=line.match(/^([A-Z]+)(?:\s+(.+))?$/);
+  if(!match||!opcodes.includes(match[1]))fail('未知指令，请查看指令表。');
+  const op=match[1],args=match[2]?match[2].split(/[,，]/).map(t=>t.trim()):[];
+  if(args.length!==isa[op][0].length||args.includes(''))fail(`${op} 需要 ${isa[op][0].length} 个操作数，两个操作数之间用逗号分隔。`);
+  lines.push({op,args,fail});
+ });
+ if(!lines.length)throw Error('请输入至少一条指令。');
+ return lines.map(({op,args,fail})=>{
+  let word=opcodes.indexOf(op)<<12;
+  args.forEach((arg,j)=>{
+   if(isa[op][0][j]==='r'){
+    if(!/^[ABCD]$/.test(arg))fail('寄存器只能是 A、B、C 或 D。');
+    word|=regs.indexOf(arg)<<(10-2*j);
+   }else{
+    let value;
+    if(/^(?:\d+|0X[\dA-F]+|0B[01]+)$/.test(arg))value=Number(arg);
+    else if(op.startsWith('J')&&labels.has(arg))value=labels.get(arg);
+    else fail('需要 0～255 的整数，或已定义的跳转标签。');
+    if(value>255)fail('数值超出 8 位范围（0～255）。');
+    if(op.startsWith('J')&&value>=lines.length)fail('目标地址没有装入指令。');
+    word|=value;
+   }
+  });
+  return word;
+ });
+}
+function decode(word){
+ const op=opcodes[word>>>12],r=word>>10&3,s=word>>8&3,imm=word&255;
+ const args=Array.from(isa[op][0],(k,j)=>k==='r'?regs[j?s:r]:imm);
+ return {op,r,s,imm,asm:op+(args.length?' '+args.join(', '):'')};
+}
+function newCPU(rom){
+ return {rom,ram:new Uint8Array(256),touched:new Set(),port:[],reg:new Uint8Array(4),pc:0,ir:null,addr:null,decoded:null,phase:0,ticks:0,count:0,z:0,c:0,halted:false,fault:false,lastALU:null,mem:null,hot:[],msg:'准备就绪。点「单拍」取出第一条指令，或点「运行」连续执行。'};
+}
+function tick(m){
+ if(m.halted)return;
+ m.ticks++;
+ if(m.phase===0){
+  const n=m.pc;
+  if(n>=m.rom.length){m.fault=m.halted=true;m.msg=`地址 ${n} 没有装入指令。请在程序末尾加上 HALT。`;m.hot=['pc','rom'];return}
+  m.ir=m.rom[n];m.addr=n;m.pc=(n+1)&255;m.decoded=null;m.phase=1;m.hot=['pc','rom','ir'];
+  m.msg=`取指：从 ROM[${n}] 读出 0x${hex(m.ir,4)}，写入 IR。PC 从 ${n} 变为 ${m.pc}，指向下一条指令。`;return;
+ }
+ if(m.phase===1){
+  m.decoded=decode(m.ir);m.hot=['ir','cu'];m.phase=2;
+  const {op,asm}=m.decoded;
+  m.msg=`译码：控制器把高四位 ${binary(m.ir>>12,4)} 译为 ${op}。${asm} 的作用是${isa[op][1]}。`;return;
+ }
+ const {op,r,s,imm,asm}=m.decoded,dst=regs[r],src=regs[s],a=m.reg[r],b=m.reg[s];
+ m.hot=['cu'];let change='';
+ if(['ADD','SUB','AND','OR','XOR','NOT'].includes(op)){
+  const res=m.lastALU=alu(op,a,b);m.reg[r]=res.value;m.z=res.z;m.c=res.c;m.hot.push('reg','alu','flags');
+  const expr=op==='NOT'?`NOT ${a}`:`${a} ${{ADD:'+',SUB:'−'}[op]||op} ${b}`;
+  change=`${expr} → ${dst} = ${res.value}（低八位）。Z = ${m.z}，C = ${m.c}。`;
+ }else if(op==='LDI'||op==='MOV'){
+  m.reg[r]=op==='LDI'?imm:b;m.hot.push('reg');if(op==='LDI')m.hot.push('ir');change=`把${op==='LDI'?'常数':src+' 中的值'} ${m.reg[r]} 写入寄存器 ${dst}，原值是 ${a}。`;
+ }else if(op==='LOAD'||op==='STORE'){
+  m.mem=imm;m.hot.push('reg','ram');
+  if(op==='LOAD'){m.reg[r]=m.ram[imm];change=`从 RAM[${imm}] 读取 ${m.reg[r]}，写入 ${dst}。`}
+  else{m.ram[imm]=a;m.touched.add(imm);change=`把 ${dst} 中的 ${a} 写入 RAM[${imm}]。`}
+ }else if(op.startsWith('J')){
+  const jump=op==='JMP'||(op==='JZ'?m.z:m.c);m.hot.push('pc');if(op!=='JMP')m.hot.push('flags');
+  if(jump)m.pc=imm;
+  change=(op==='JMP'?'':op==='JZ'?`Z = ${m.z}，`:`C = ${m.c}，`)+(jump?`跳转到地址 ${imm}，PC 改为 ${imm}。`:`条件不成立，继续执行地址 ${m.pc}。`);
+ }else if(op==='OUT'){
+  m.port.push(a);m.hot.push('reg','out');change=`把寄存器 ${dst} 中的 ${a} 送到输出端口，${dst} 本身不变。`;
+ }else if(op==='HALT'){m.halted=true;change='处理器停机，寄存器、内存和输出保持不变。'}
+ else change='不改变数据，继续下一条指令。';
+ m.msg=`执行 ${asm}：${change}`;m.phase=0;m.count++;
+}
+let example=0,custom='',cpu=newCPU(assemble(programs[0][1])),delay=350,timer=null,stopAt=0;
+function pause(){clearInterval(timer);timer=null}
+function cpuStep(whole=false){
+ if(cpu.halted)return;
+ do{tick(cpu)}while(whole&&cpu.phase!==0&&!cpu.halted);
+ if(cpu.halted)pause();
+ else if(timer!==null&&cpu.count>=stopAt){pause();cpu.msg='已连续执行 512 条指令，自动暂停。请检查循环条件，或点「运行」继续。'}
+ renderCPU();
+}
+function run(){
+ if(timer!==null){pause();renderCPU();return}
+ if(cpu.halted)return;
+ stopAt=cpu.count+512;timer=setInterval(()=>cpuStep(false),delay);cpuStep(false);
+}
+function cpuProgram(){return example<0?custom:programs[example][1]}
+function loadCPU(index,source){
+ const rom=assemble(source);pause();example=index;if(index<0)custom=source;
+ cpu=newCPU(rom);steps[4]=0;renderCPU();
+}
+function lessonData(){
+ if(page===0){
+  const {A,B}=lab().values;
+  return [
+   ['先认识一个比特','数字电路用 0、1 表示低、高两种电平。开关给出输入，导线传递信号，右边的灯显示输出。','选与门 AND，把 A 和 B 都拨到 1，观察灯亮。',gate==='AND'&&A===1&&B===1],
+   ['一个 1 够不够？','与门要求两路同时为 1，或门只要有一路为 1。保持输入不变换门，才看得清规则的差别。','选或门 OR，只保留一个输入为 1。',gate==='OR'&&A!==B],
+   ['为什么加法要用异或门？','1 + 1 是二进制 10，本位应该写 0。异或门在输入相同时输出 0，正好能给出本位的和。','选异或门 XOR，再试 A = B = 1。',gate==='XOR'&&A===1&&B===1]
+  ];
+ }
+ if(page===1||page===2){
+  const t=lab(),{A,B,Cin}=t.values,ok=t.manual&&t.checked&&!warning&&rowsFor(currentNet,t.wires).every(r=>r.pass);
+  return page===1?[
+   ['为什么 1 + 1 需要两根线？','一个比特只能表示 0 或 1。两个 1 相加得到二进制 10：右边的 0 是本位和 S，左边的 1 是进位 C。','点击开关 B，让 A 和 B 都为 1，看看哪盏灯亮。',A===1&&B===1&&!t.manual],
+   ['一组输入，两条支路','带实心圆点的地方表示分线，交叉但没有圆点就不相连。A、B 同时送到 XOR 和 AND，分别求和与进位。','切到演示模式，试试 A = 0、B = 1，读出 C 和 S。',A===0&&B===1&&!t.manual],
+   ['动手接一个半加器','切到手动接线。A、B 各接到两个门，异或门接 S，与门接 C。同一输出可以分给多个输入。','接好 6 根线后，点「验证接线」检查 4 组输入。',ok]
+  ]:[
+   ['多出来的 Cin 是什么？','Cin 是右边一位送来的进位。第一个半加器先算 A + B，第二个再把第一次的和 S₁ 与 Cin 相加。','在演示模式把 A、B、Cin 都拨到 1，观察结果 11。',A===1&&B===1&&Cin===1&&!t.manual],
+   ['为什么要用或门？','两次相加都可能进位。第一次产生 C₁，第二次产生 C₂，只要其中一路为 1，就要向左送出 Cout。','试 A = 1、B = 0、Cin = 1，这次进位来自第二个半加器。',A===1&&B===0&&Cin===1&&!t.manual],
+   ['把两个半加器接起来','A、B 送入第一个半加器。S₁、Cin 送入第二个；C₁ 和 C₂ 接到或门。把第二个和与或门输出分别接 S 和 Cout。','用手动接线完成 8 根线，点「验证接线」排除偶然算对的情况。',ok]
+  ];
+ }
+ if(page===3){
+  const {a,b,op}=byte;
+  return [
+   ['从最右边的第 0 位开始','每个全加器只处理一位。第 0 位算 1 + 1，写下 0，向第 1 位送出 1。第 1 位又要把进位加进去。','选 5 + 3，点位号 3，看看 8 从哪里来。',a===5&&b===3&&op==='ADD'&&byte.bit===3],
+   ['第九位放在哪里？','255 的八个比特全为 1。加 1 时进位传遍八位，结果寄存器只能留下低八位。多出的 1 记到进位标志 C。','选 255 + 1，检查结果为 0 且 Z = C = 1。',a===255&&b===1&&op==='ADD'],
+   ['用加法器做减法','A − B 可以用 A 加上 B 按位取反的结果再加 1。本机做减法时 C = 0 表示发生了借位。','选 0 − 1，查看 11111111：无符号读作 255，补码读作 −1。',a===0&&b===1&&op==='SUB']
+  ];
+ }
+ return [
+  ['第一拍：取指','程序存在 ROM 中，程序计数器 PC 指向下一条。取指时把这条 16 位指令复制进指令寄存器 IR，再让 PC 加 1。','点一次「单拍」，比较 PC 和 IR。',cpu.ticks>=1],
+  ['第二拍：译码','控制单元 CU 把指令拆成操作码、目标寄存器、源寄存器和一个常数或地址。未使用的字段填 0。','再点「单拍」，对照下方的机器码分段。',cpu.ticks>=2],
+  ['第三拍：执行','寄存器负责记住数据，ALU 负责计算。执行 LDI 时直接写入常数；执行 ADD 时先读两个寄存器，再把和写回第一个。','用「单条」走到 ADD 执行完，再点「查看逐位运算」。',!!cpu.lastALU],
+  ['让程序自己跑完','执行完一条就回到取指。OUT 把数送到端口，HALT 让 CPU 保持当前状态。切换示例时会清空寄存器和 RAM。',example<0?'运行自编程序，观察输出和停机状态。':programs[example][2],cpu.halted&&!cpu.fault]
+ ];
+}
+function lesson(){
+ const all=lessonData(),i=steps[page],last=i===all.length-1,[title,why,task,done]=all[i];
+ return `<section class="panel box lesson"><div class="between box-title"><h2>${icon('book')}实验指导</h2><div class="row"><small class="mono">${i+1} / ${all.length}</small><div class="steps">${all.map((_,j)=>`<i class="${j<i?'filled':j===i?'here':''}"></i>`).join('')}</div></div></div>
+ <h3>${title}</h3><p>${why}</p><div class="task ${done?'done':''}">${icon(done?'check':'target')}<span>${task}</span></div>
+ <div class="between bottom">${btn('prev-step','上一步','left','bare mini',i===0?'disabled':'')}${btn(last?'next-page':'next-step',(last?(page===4?'回到逻辑门':'下一实验'):'下一步')+icon('right'),'','mini '+(done?'primary':''))}</div></section>`;
+}
+function truth(net,rows){
+ const headers=[...net.inputs,...net.lights.map(k=>page===2&&k==='C'?'Cout':k)];
+ return `<section class="panel box truth"><div class="between box-title"><h2>${icon('table')}真值表</h2><small>点击一行切换输入</small></div>
+ <table class="table ${page===2?'compact':''}"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>{
+  const entries=Object.values(r.values),now=net.inputs.every(k=>lab().values[k]===r.values[k]);
+  return `<tr class="match ${now?'now':''}" tabindex="0" data-action="row:${i}" aria-label="输入 ${entries.join(' ')}，输出 ${r.result.map(digit).join(' ')}" ${now?'aria-current="true"':''}>${entries.concat(r.result).map((n,j)=>`<td class="${j===entries.length?'result-cell':''} ${lab().checked&&j>=entries.length&&n!==r.target[j-entries.length]?'diff':''}">${digit(n)}</td>`).join('')}</tr>`;
+ }).join('')}</tbody></table>${isManual()?`<p class="space"><small>${lab().checked?'带下划线的数值与目标不符。':'表中显示实际输出，— 表示信号未接通。'}</small></p>`:''}</section>`;
+}
+function zoomBar(){return `<div class="row zoom">${tool('minus','minus','缩小',zoom<=75)}${btn('fit',zoom+'%','','bare mini mono','title="恢复原始大小"')}${tool('plus','plus','放大',zoom>=200)}</div>`}
+function resultReadout(v,rows){
+ const {A,B,Cin}=lab().values;
+ if(page===0){const [name,formula,desc]=gates[gate];return `<section class="panel reading"><div class="read-main"><div><span class="label">${name} · ${gate}</span><div class="answer">Y = ${formula} = <b>${v.Y}</b></div></div><div class="bits"><small>输出</small><span class="bit ${v.Y?'one':''}">${v.Y}</span></div></div><div class="read-note">${desc}${gate==='NOT'?' 图形末端的小圆圈表示取反。':''}</div></section>`}
+ const known=v.S!=null&&v.C!=null,value=known?2*v.C+v.S:'—',total=A+B+(page===2?Cin:0),carry=page===1?'C':'Cout';
+ const formula=page===1?`S = A ⊕ B = <b>${digit(v['x.y'])}</b><br>C = A ∧ B = <b>${digit(v['d.y'])}</b>`:`S₁ = ${digit(v['h1.s'])}　 S₂ = ${digit(v['h2.s'])}<br>C₁ ∨ C₂ = ${digit(v['h1.c'])} ∨ ${digit(v['h2.c'])} = <b>${digit(v['o.y'])}</b>`;
+ let msg=!known?'还有线路未接通。灰色虚线代表信号未知，不等于 0。':value!==total?'当前输出与加法结果不符。请检查和、进位以及它们连接的输出端。':`先读进位 ${carry}，再读本位和 S。二进制 ${v.C}${v.S} 表示 ${v.C} × 2 + ${v.S} × 1 = ${value}。`;
+ if(isManual()&&lab().checked){
+  if(rows.every(r=>r.pass))msg='所有输入组合都符合加法规则。'+msg;
+  else if(value===total)msg='这一组算对了，但其他输入仍有错误。请查看真值表中带下划线的数字。';
+ }
+ return `<section class="panel reading"><div class="read-main"><div class="calc"><div><span class="label">${isManual()?'实际输出 · 十进制':'加法结果 · 十进制'}</span><div class="answer">${!isManual()?`${A} + ${B}${page===2?' + '+Cin:''} = `:`2×${carry} + S = `}<b>${value}</b></div></div>
+ <div><span class="label">二进制 · ${carry} S</span><div class="bits">${[v.C,v.S].map(n=>`<span class="bit ${n?'one':''}">${digit(n)}</span>`).join('')}</div></div></div><div class="formula">${formula}</div></div><div class="read-note">${msg}</div></section>`;
+}
+function wireTools(net){
+ const t=lab(),w=t.wires;
+ const tip=selected?`已选 ${net.pins[selected].label}，再点一个${net.pins[selected].out?'输入':'输出'}端的圆点。`:'依次点两个端口接线，点导线拆除。按 Esc 取消选择。';
+ return `<div class="wire-tools"><div class="between wrap"><small>已接 ${Object.keys(w).length} / ${Object.keys(net.standard).length} 根</small><div class="row wrap">${btn('undo','撤销','undo','mini',!t.undo.length?'disabled':'')}${btn('clear','清空','','mini',!Object.keys(w).length?'disabled':'')}${btn('hint','提示','','mini')}${btn('verify','验证接线','check','mini primary')}</div></div><p role="status" class="${warning?'warn':''}">${notice||tip}</p></div>`;
+}
+function renderCircuit(){
+ const t=lab(),net=currentNet=circuit(page),w=t.manual?t.wires:net.standard;
+ const d=solve(net,w,t.values),rows=rowsFor(net,w);
+ const mode=page===0?`<h2>${icon('gate')}${gates[gate][0]} <small class="mono">${gate}</small></h2>`:`<div class="seg">${btn('demo','演示电路','show',!t.manual?'active':'',`aria-pressed="${!t.manual}"`)}${btn('manual','手动接线','wire',t.manual?'active':'',`aria-pressed="${t.manual}"`)}</div>`;
+ const pick=page===0?`<div class="gate-pick">${Object.keys(gates).map(k=>btn('gate:'+k,k,'',gate===k?'active':'',`aria-pressed="${gate===k}" title="${gates[k][0]}"`)).join('')}</div>`:'';
+ const quick=`<div class="quick">${net.inputs.map(k=>btn('toggle:'+k,k+' = '+d[k],'',d[k]?'chosen':'')).join('')}<small>左右滑动看电路</small></div>`;
+ const ready=Object.keys(w).length===Object.keys(net.standard).length;
+ $('bench').innerHTML=`<section class="panel board ${big?'big':''} ${t.manual?'manual':''}"><div class="between bar">${mode}<div class="row status"><i class="dot"></i><span class="state-label">${ready?'实时仿真':'等待接线'}</span><i class="divider"></i>${tool('expand',big?'shrink':'expand',big?'退出大图':'放大工作区')}</div></div>${pick}
+ <div class="surface">${circuitArt(net,w,d)}</div>${quick}${t.manual?wireTools(net):''}<div class="between board-foot"><div class="legend"><span><i class="sample on"></i>高电平 1</span><span><i class="sample"></i>低电平 0</span></div>${zoomBar()}</div></section>${resultReadout(d,rows)}`;
+ $('side').innerHTML=lesson()+truth(net,rows);
+}
+function renderALU(){
+ const {a,b,op,bit}=byte,ar=alu(op,a,b),cur=ar.bits[bit],seq=range(8).reverse();
+ const opNames={ADD:'加法',SUB:'减法',AND:'按位与',OR:'按位或',XOR:'按位异或',NOT:'按位非'};
+ const row=(label,content)=>`<span class="tag">${label}</span>`+seq.map(i=>content(ar.bits[i],i)).join('');
+ const bitRow=(k,key)=>row(k.toUpperCase(),(v,i)=>btn(`bit:${k}:${i}`,v[key],'',`${v[key]?'one':''} ${bit===i?'selected':''}`,`aria-label="${k.toUpperCase()} 第 ${i} 位，当前 ${v[key]}"`));
+ const carry=(k,desc)=>row(desc,v=>`<span class="carry ${v[k]?'hot':''}">${v[k]}</span>`);
+ const preview=ar.arithmetic?`${cur.x} + ${cur.input} + ${cur.cin} = ${cur.cout}${cur.s}₂`:`${op==='NOT'?'¬'+cur.x:cur.x+' '+op+' '+cur.y} = ${cur.s}`;
+ const equation=op==='NOT'?`NOT ${a}`:`${a} ${{ADD:'+',SUB:'−'}[op]||op} ${b}`;
+ const note=op==='ADD'?`实际和为 ${a+b}。${ar.c?'第九位写进 C，低八位留在结果里。':'没有超出 8 位无符号数的范围。'}`:op==='SUB'?`计算 ${a} + ${255-b} + 1，只保留低八位。${ar.c?'没有借位，C = 1。':'发生借位，C = 0。'}`:`每一位独立运算，${op==='NOT'?'只使用 A。':''}不传递进位，C 清零。`;
+ const numbers=['a','b'].map(k=>`<label class="field"><span>${k.toUpperCase()}</span><input aria-label="操作数 ${k.toUpperCase()}" id="value-${k}" type="number" min="0" max="255" step="1" inputmode="numeric" value="${byte[k]}" ${op==='NOT'&&k==='b'?'disabled':''}></label>`).join('');
+ if(!$('operation')){
+  $('bench').innerHTML=`<section class="panel"><div class="between wrap alu-input"><div class="row wrap">${numbers}<label class="field"><span>运算</span><select id="operation">${Object.entries(opNames).map(([k,name])=>`<option value="${k}">${name} ${k}</option>`).join('')}</select></label></div><small>输入范围 0～255</small></div>
+  <div id="byte-error" role="alert" class="warn" style="padding:0 18px"></div><div class="alu-sheet" id="sheet"></div><div id="bit-info"></div></section><div id="byte-result"></div>`;
+ }
+ $('operation').value=op;$('value-b').disabled=op==='NOT';$('byte-error').textContent='';
+ for(const k of ['a','b'])if($('value-'+k).valueAsNumber!==byte[k])$('value-'+k).value=byte[k];
+ $('sheet').innerHTML=`<div class="bitgrid">${row('位号',(_,i)=>btn('index:'+i,i,'',`col ${i===bit?'selected':''}`,`aria-label="查看第 ${i} 位"`))}${bitRow('a','x')}${op==='NOT'?'':bitRow('b','y')}${op==='SUB'?row('反转 B',v=>`<span class="carry">${v.input}</span>`):''}
+ ${ar.arithmetic?carry('cin','进位入'):''}<div class="boundary"></div>${row('结果',(v,i)=>btn('index:'+i,v.s,'',`out ${v.s?'one':''} ${bit===i?'selected':''}`,`aria-label="第 ${i} 位结果 ${v.s}"`))}${ar.arithmetic?carry('cout','进位出'):''}</div>`;
+ $('bit-info').innerHTML=`<div class="detail"><div class="between wrap"><strong>第 ${bit} 位 · ${ar.arithmetic?'全加器':opNames[op]}</strong><b class="mono">${preview}</b></div><div class="space">${ar.arithmetic?`本位和为 ${cur.s}，进位 ${cur.cout} ${bit===7?'存到标志 C':`送往左侧第 ${bit+1} 位`}。`:'该位不依赖左右邻位。'}点击 ${op==='NOT'?'A':'A、B'} 的比特翻转数值，点击位号查看计算过程。</div></div>`;
+ $('byte-result').innerHTML=`<section class="panel reading"><div class="read-main"><div><span class="label">低 8 位 · 无符号</span><div class="answer">${equation} → <b>${ar.value}</b></div></div><div><span class="label">二进制</span><div class="data">${binary(ar.value)}</div></div><div class="flags"><div><small>零标志</small><b>Z ${ar.z}</b></div><div><small>进位</small><b>C ${ar.c}</b></div></div></div><div class="read-note">${note} 按补码读，结果为 ${ar.value>=128?ar.value-256:ar.value}。</div></section>`;
+ $('side').innerHTML=lesson()+`<section class="panel box alu-info"><h2 class="box-title">${icon('alu')}对照实验</h2><div class="row ops">${['5 + 3','255 + 1','0 − 1'].map((s,i)=>btn('preset:'+i,s,'','mini mono')).join('')}</div><p class="explain space">第 0 位在最右边，权重是 1；第 7 位在最左边，权重是 128。Z 只看低八位是否全为 0。</p>${ar.arithmetic?btn('inspect-bit','在全加器中看这一位'+icon('next'),'','link space'):''}${cpu.lastALU?'<div>'+btn('page:4','返回 CPU','left','link space')+'</div>':''}</section>`;
+}
+function cpuArt(m){
+ const hot=k=>m.hot.includes(k),box=(key,x,y,w,h,name,value)=>`<g>${rect(x,y,w,h,9,hot(key)?'#e2f5ee':'white',hot(key)?'#19826f':'#a6b6c4',`stroke-width="${hot(key)?2.5:1.6}"`)}${text(x+w/2,y+26,name,16,'font-weight="550"')}${text(x+w/2,y+54,value,19,`class="code" style="fill:${hot(key)?'#11685f':'#435563'}"`)}</g>`;
+ const bus=(key,path,on,dashed=false)=>`<path d="${path}" stroke="${on?'#008a71':'#a0afbd'}" stroke-width="${on?3.5:2.3}" fill="none" stroke-linejoin="round" ${dashed?'stroke-dasharray="7 5"':''} marker-end="url(#${on?'live':'rest'})"/>`;
+ const fetch=hot('rom'),execute=hot('cu')&&!m.phase,opcode=m.decoded?.op;
+ const label=m.ir===null?'—':`0x${hex(m.ir,4)}`;
+ const wires=bus('addr','M182 69H235',fetch)+bus('instr','M400 69H454',fetch)+bus('decode','M619 69H678',m.phase===2)+bus('alu','M260 214H353',hot('alu'))+bus('return','M520 245H559V393H145V345',hot('alu'))+bus('write','M763 107V144H145V171',execute&&hot('reg'),true)+bus('mem','M260 297H309V366H599V205H655',opcode==='STORE'&&execute)+bus('read','M655 229H623V415H101V345',opcode==='LOAD'&&execute)+bus('flags','M438 281V313',hot('alu'))+bus('out','M260 264H287V381H633V326H655',hot('out'));
+ const reg=rect(37,174,223,168,9,hot('reg')?'#e4f5f0':'#fff',hot('reg')?'#19826f':'#a6b6c4','stroke-width="2"')+text(148,201,'寄存器组',17,'font-weight="600"')+Array.from(m.reg,(v,i)=>{
+  const x=50+i%2*101,y=216+Math.floor(i/2)*57;
+  return rect(x,y,93,46,6,'#f3f6f9','#d6e0e6')+text(x+17,y+29,regs[i],17,'class="code" style="fill:#646c82"')+text(x+60,y+30,v,19,'class="code"');
+ }).join('');
+ const unit=`<path d="M356 181H412L438 204 464 181H520V247L438 281 356 247Z" fill="${hot('alu')?'#e4f5f0':'#efeffb'}" stroke="${hot('alu')?'#12846e':'#817ab8'}" stroke-width="2.4"/>${text(438,229,'ALU',19,'class="code"')}${text(438,252,m.lastALU?m.lastALU.op+' → '+m.lastALU.value:'等待运算',16)}`;
+ return `<svg class="drawing cpu" viewBox="0 0 888 444" role="img" aria-label="CPU 数据通路：PC ${m.pc}，IR ${label}，A 到 D 为 ${m.reg.join(' ')}，标志 Z ${m.z}，C ${m.c}" style="width:${zoom}%;--scale:${zoom/100};${zoom>100?'max-height:none;':''}"><defs>${['rest','live'].map((k,i)=>`<marker id="${k}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6z" fill="${i?'#008a71':'#a0afbd'}"/></marker>`).join('')}</defs>
+ ${wires}${box('pc',37,32,145,74,'程序计数 PC',m.pc)}${box('rom',238,32,162,74,'程序 ROM',m.addr===null?m.rom.length+' 条':'['+m.addr+'] '+hex(m.ir,4))}${box('ir',457,32,162,74,'指令寄存 IR',label)}${box('cu',681,32,168,74,'控制单元 CU',m.halted?m.fault?'异常':'HALT':opcode||'—')}
+ ${reg}${unit}${rect(356,316,164,38,6,hot('flags')?'#e4f5f0':'#fff',hot('flags')?'#19826f':'#a6b6c4','stroke-width="1.5"')}${text(438,341,`Z = ${m.z}　C = ${m.c}`,16,'class="code"')}
+ ${box('ram',658,177,191,74,'数据 RAM',m.mem==null?'256 B':`[${m.mem}] ${m.ram[m.mem]}`)}${box('out',658,289,191,74,'输出 OUT',m.port.length?m.port[m.port.length-1]:'—')}${text(762,405,'8 位数据通路',15,'class="label"')}</svg>`;
+}
+function renderCPU(){
+ const m=cpu,running=timer!==null,halt=m.halted,word=m.ir===null?'':binary(m.ir,16),ins=m.ir===null?'未取指':m.decoded?m.decoded.asm:'等待译码';
+ const watching=m.phase||halt?m.addr:m.pc;
+ if(!$('cpu-board')||!m.ticks){
+  $('bench').innerHTML=`<section id="cpu-board" class="panel board"><div class="bar between run-controls"><div class="row">${btn('run','运行','play','primary')}${btn('pulse','单拍','clock','')}${btn('step','单条','step','')}<select id="speed" aria-label="运行速度">${[[900,'慢速'],[350,'常速'],[65,'快速']].map(([v,s])=>`<option value="${v}" ${delay===v?'selected':''}>${s}</option>`).join('')}</select></div><div class="row">${btn('ram','内存','ram','bare mini')}<span id="enlarge"></span></div></div>
+  <div class="surface" id="cpu-surface"></div><div class="between board-foot"><div class="legend"><span><i class="sample on"></i>本拍活动</span><span>虚线：控制信号</span><span class="pan-tip">左右滑动看全图</span></div><div id="cpu-zoom"></div></div>
+  <div class="cpu-status"><div class="between wrap"><div class="phases">${['取指','译码','执行'].map((s,i)=>`${i?icon('right'):''}<b>${s}</b>`).join('')}</div><small id="tick-counter"></small></div><p id="tick-message"></p></div></section>
+  <section class="panel box"><div class="between wrap box-title"><h2>${icon('code')}指令寄存器 IR</h2><strong id="assembly" class="mono"></strong></div><div id="decode" class="decode"></div><div id="alu-trace" class="between wrap read-note"><span id="recent"></span>${btn('inspect-alu','查看逐位运算'+icon('next'),'','link')}</div></section>`;
+  $('side').innerHTML=`<section class="panel program"><div class="between box-title"><h2>${icon('code')}示例程序</h2>${btn('edit','编辑汇编','edit','bare mini')}</div>
+  <select id="program" aria-label="选择示例程序">${programs.map(([name],i)=>`<option value="${i}" ${example===i?'selected':''}>${name}</option>`).join('')}${custom?`<option value="-1" ${example===-1?'selected':''}>自编程序</option>`:''}</select>
+  <div class="rom" id="rom"><table class="table"><thead><tr><th>地址</th><th>汇编指令</th><th>机器码</th></tr></thead><tbody>${m.rom.map((w,i)=>`<tr><td>${i}</td><td>${decode(w).asm}</td><td>${hex(w,4)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="io"><span>输出端口</span><strong id="port"></strong></div></section><div id="cpu-lesson"></div>`;
+ }
+ const board=$('cpu-board'),runButton=board.querySelector('[data-action="run"]');
+ board.classList.toggle('big',big);
+ if(runButton.textContent!==(running?'暂停':'运行'))runButton.innerHTML=running?icon('pause')+'暂停':icon('play')+'运行';
+ runButton.disabled=halt;
+ board.querySelectorAll('[data-action="pulse"],[data-action="step"]').forEach(el=>el.disabled=halt||running);
+ if($('enlarge').dataset.big!==String(big)){
+  $('enlarge').innerHTML=tool('expand',big?'shrink':'expand',big?'退出大图':'放大工作区');$('enlarge').dataset.big=big;
+ }
+ if($('cpu-zoom').dataset.value!==String(zoom)){$('cpu-zoom').innerHTML=zoomBar();$('cpu-zoom').dataset.value=zoom}
+ $('cpu-surface').innerHTML=cpuArt(m);
+ board.querySelectorAll('.phases b').forEach((el,i)=>el.classList.toggle('active',m.ticks>0&&!m.fault&&i===(m.phase+2)%3));
+ $('tick-counter').textContent=`${halt?m.fault?'异常停止':'已停机':running?'运行中':m.ticks?'已暂停':'就绪'} · ${m.ticks} 拍 / ${m.count} 条`;
+ $('tick-message').textContent=m.msg;$('tick-message').classList.toggle('warn',m.fault);
+ $('assembly').textContent=ins;
+ $('decode').innerHTML=[[0,4,'操作码'],[4,6,'目标'],[6,8,'源'],[8,16,'常数 / 地址']].map(([a,b,k])=>`<span><b>${word.slice(a,b)||'—'.repeat(b-a)}</b><small>${k} · ${b-a} 位</small></span>`).join('');
+ $('alu-trace').style.display=m.lastALU?'flex':'none';
+ if(m.lastALU)$('recent').textContent=`最近运算：${m.lastALU.op} → ${m.lastALU.value}`;
+ const r=$('rom'),active=r.querySelector('tbody').rows[watching];
+ r.querySelector('.now')?.classList.remove('now');
+ if(active){active.classList.add('now');const y=active.getBoundingClientRect().top-r.getBoundingClientRect().top;if(y<0||y+active.offsetHeight>r.clientHeight)r.scrollTop+=y-r.clientHeight/2}
+ const out=$('port');out.classList.toggle('empty',!m.port.length);
+ if(out.dataset.count!==String(m.port.length)){
+  out.textContent=m.port.length?m.port.join('　'):'等待 OUT 指令';out.dataset.count=m.port.length;out.scrollTop=out.scrollHeight;
+ }
+ const guide=$('cpu-lesson'),guideState=`${steps[4]}:${lessonData()[steps[4]][3]}`;
+ if(guide.dataset.step!==guideState){guide.innerHTML=lesson();guide.dataset.step=guideState}
+
+}
+function showDialog(name,body){
+ if(timer!==null){pause();renderCPU()}
+ $('dialog-title').textContent=name;$('contents').innerHTML=body;
+ $('dialog').showModal();$('dialog').scrollTop=0;
+}
+function isaTable(){
+ return `<details><summary>查看 MyISA-8 指令表</summary><p>目标写在前面。立即数和地址取 0～255，可写十进制、0x 十六进制、0b 二进制。分号后是注释，跳转可写标签。</p>
+ <table class="table space"><thead><tr><th>操作码</th><th>写法</th><th>执行效果</th></tr></thead><tbody>${opcodes.map((op,i)=>`<tr><td>${binary(i,4)}</td><td>${op} ${{'':'',ri:'A, 5',rr:'A, B',i:'0',r:'A'}[isa[op][0]]}</td><td>${isa[op][1]}</td></tr>`).join('')}</tbody></table><p class="space">ADD、SUB 和四种逻辑运算会更新 Z、C；其他指令保留标志。ADD 的 C 是最高位进位，SUB 的 C = 1 表示没有借位，逻辑运算将 C 清零。这里的 C 标志与同名通用寄存器相互独立。</p></details>`;
+}
+function help(){
+ showDialog('实验手册 · 从开关到 CPU',`<p>先猜结果，再操作，最后用真值表或输出端口检验。每个实验右侧（窄屏下方）的「实验指导」都有可动手验证的步骤。</p>
+ <ol><li><b>逻辑门：</b>点击开关或真值表行。比较 AND、OR 和 XOR 在输入都为 1 时的输出。符号 ∧、∨、⊕、¬ 依次表示与、或、异或、非。</li>
+ <li><b>半加器：</b>让 A 和 B 都为 1。异或门输出本位和 0，与门输出进位 1，按 C、S 读作 10₂，即十进制 2。</li>
+ <li><b>全加器：</b>先看演示电路，再切换到手动接线。每次先点一个输出圆点，再点一个输入圆点，顺序反过来也可以。接错时点线拆除或撤销。点「提示」会选中下一根线的起点。验证时会检查全部 8 组输入。</li>
+ <li><b>8 位 ALU：</b>选择 5 + 3。最低位先算 1 + 1，之后的进位一路送到第 3 位。选择 255 + 1，观察最高位进位与零标志。</li>
+ <li><b>教学 CPU：</b>先按三次「单拍」执行 LDI A, 5。再按两次「单条」，观察 A 从 5 变成 8。点「查看逐位运算」回看刚才的加法。返回 CPU 后运行到停机，输出是 8。</li></ol>
+ <h3>接线时看什么？</h3><p>绿色代表 1，灰色代表 0。实心圆点表示分线，无圆点的交叉处互不连接。虚线和 — 表示未接通。每个输入只能接一个来源，新接线会替换旧线。手动模式与演示模式分开，来回对照不会丢线。Tab 可选择控件，回车或空格键操作，Esc 取消选点或退出大图。</p>
+ <h3>这一台 CPU 是什么？</h3><p>它是与 MyISA-8 草案示例一致的教学机，不是对真实 Mac 芯片的复刻。寄存器 A、B、C、D 编号为 00、01、10、11，各存一个字节。ROM 能放 256 条 16 位指令，RAM 存 256 个独立字节。图中只突出主要通路，不模拟晶体管延迟。</p>
+ <p class="space">单拍只推进一个阶段，单条则执行到当前指令结束。运行时切换实验会自动暂停。复位清空当前 CPU 状态但保留代码；实验内容只保留在本次打开的页面中。</p>${isaTable()}
+ <details><summary>自测：把第一段程序改成 255 + 1，会怎样？</summary><p>输出 0，Z 和 C 都是 1。第九位不在寄存器 A 里，C 记录了这个进位。尝试在 OUT A 前插入 STORE A, 255，再查看内存的 FF 位置。</p></details>
+ <div class="between space">${btn('close','返回实验','','mini')}${btn('start','从逻辑门开始'+icon('next'),'','primary')}</div>`);
+}
+function editProgram(){
+ showDialog('编辑汇编程序',`<p>修改数字或指令后点「装载并复位」。例如把前两行常数改为 255 和 1，重新运行。自编程序只保留在当前页面。</p><textarea id="source" aria-label="汇编源代码" rows="10" spellcheck="false" maxlength="20000"></textarea><div role="alert" id="error"></div><div class="between">${btn('close','取消','','')}${btn('load','装载并复位','check','primary')}</div>${isaTable()}`);
+ $('source').value=cpuProgram();$('source').focus();
+}
+function showMemory(){
+ showDialog('数据内存 · 256 字节',`<p>地址与数据都用十六进制显示。行给出高四位，列给出低四位。例如第 1 行、第 0 列是地址 0x10，即十进制 16。浅绿色是已写入的单元，描边指示最近读写的位置。</p><p class="space">${cpu.mem==null?'本次还没有访问内存。':`最近访问：RAM[${cpu.mem}] = ${cpu.ram[cpu.mem]}（十进制）`}</p>
+ <div class="memscroll"><div class="ram"><b>址</b>${range(16).map(i=>`<b>${hex(i,1)}</b>`).join('')}${Array.from(cpu.ram,(v,i)=>`${i%16?'':`<b>${hex(i>>4,1)}</b>`}<span title="RAM[${i}] = ${v}" class="${cpu.touched.has(i)?'written':''} ${cpu.mem===i?'recent':''}">${hex(v)}</span>`).join('')}</div></div>`);
+}
+function heading(){
+ const [,title,subtitle,summary]=topics[page],next=topics[page+1];
+ $('nav').innerHTML=topics.map(([id,name],i)=>btn('page:'+i,name,id,page===i?'current':'',page===i?'aria-current="page"':'')).join('');
+ $('heading').innerHTML=`<div><div class="caption"><h1>${title}</h1><span class="mono">${subtitle}</span></div><p>${summary}</p></div><div class="row">${btn('reset',page===4?'复位 CPU':'重置输入','reset','')}${next?btn('next-page','下一实验：'+next[1]+icon('next'),'','primary'):btn('help','实验手册','book','primary')}</div>`;
+}
+function showLab(){
+ const region=document.querySelector('.surface'),scroll=region?[region.scrollLeft,region.scrollTop]:[0,0],active=document.activeElement?.dataset.action;
+ if(page<=2)renderCircuit();else if(page===3)renderALU();else renderCPU();
+ const view=document.querySelector('.surface');if(view){view.scrollLeft=scroll[0];view.scrollTop=scroll[1]}
+ if(active&&document.activeElement===document.body)document.querySelector(`[data-action="${active}"]`)?.focus({preventScroll:true});
+}
+function go(i){
+ pause();selected=null;tell();page=i;big=false;zoom=100;document.body.style.overflow='';heading();showLab();
+ const view=document.querySelector('.surface');if(view)view.scrollLeft=view.scrollTop=0;
+ window.scrollTo(0,0);
+}
+function selectMode(manual){lab().manual=manual;selected=null;tell()}
+function reset(){
+ pause();selected=null;tell();zoom=100;
+ if(page<3)lab().values={A:1,B:0,Cin:1};
+ else if(page===3)Object.assign(byte,{a:5,b:3,op:'ADD',bit:0});
+ else{cpu=newCPU(cpu.rom);steps[4]=0}
+}
+function act(action){
+ const [cmd,k,j]=action.split(':');
+ switch(cmd){
+ case 'page':go(+k);return;
+ case 'next-page':go((page+1)%topics.length);return;
+ case 'help':help();return;
+ case 'close':$('dialog').close();return;
+ case 'start':$('dialog').close();go(0);return;
+ case 'prev-step':case 'next-step':{
+  steps[page]=Math.max(0,Math.min(lessonData().length-1,steps[page]+(cmd==='prev-step'?-1:1)));
+  if(page===1||page===2)selectMode(steps[page]===2);
+  break;
+ }
+ case 'reset':reset();break;
+ case 'expand':big=!big;document.body.style.overflow=big?'hidden':'';break;
+ case 'plus':zoom=Math.min(200,zoom+25);break;
+ case 'minus':zoom=Math.max(75,zoom-25);break;
+ case 'fit':zoom=100;break;
+ case 'demo':case 'manual':selectMode(cmd==='manual');steps[page]=cmd==='manual'?2:0;break;
+ case 'toggle':lab().values[k]^=1;tell();break;
+ case 'gate':gate=k;tell();break;
+ case 'row':{
+  const t=lab(),n=currentNet;Object.assign(t.values,rowsFor(n,t.manual?t.wires:n.standard)[+k].values);tell();break;
+ }
+ case 'pin':pickPin(k);break;
+ case 'cut':{const w={...lab().wires};delete w[k];changeWires(w);break}
+ case 'clear':changeWires({});break;
+ case 'undo':{const t=lab();if(t.undo.length)t.wires=t.undo.pop();selected=null;t.checked=false;tell();break}
+ case 'hint':hint();break;
+ case 'verify':checkWires();break;
+ case 'bit':byte[k]^=1<<+j;byte.bit=+j;break;
+ case 'index':byte.bit=+k;break;
+ case 'preset':{
+  const [a,b,op]=[[5,3,'ADD'],[255,1,'ADD'],[0,1,'SUB']][+k];Object.assign(byte,{a,b,op,bit:0});steps[3]=+k;break;
+ }
+ case 'inspect-bit':{
+  const v=alu(byte.op,byte.a,byte.b).bits[byte.bit];Object.assign(experiments[2],{manual:false,values:{A:v.x,B:v.input,Cin:v.cin}});steps[2]=0;go(2);return;
+ }
+ case 'inspect-alu':{
+  const {a,b,op}=cpu.lastALU;Object.assign(byte,{a,b,op,bit:0});steps[3]=0;go(3);return;
+ }
+ case 'step':cpuStep(true);return;
+ case 'pulse':cpuStep(false);return;
+ case 'run':run();return;
+ case 'edit':editProgram();return;
+ case 'ram':showMemory();return;
+ case 'load':{
+  try{loadCPU(-1,$('source').value);$('dialog').close()}catch(e){$('error').textContent=e.message}
+  return;
+ }
+ }
+ showLab();
+}
+$('help').innerHTML=icon('book')+'使用指南';$('close').innerHTML=icon('close');
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-action]');if(el&&!el.disabled)act(el.dataset.action);
+});
+document.addEventListener('keydown',e=>{
+ if($('dialog').open)return;
+ if(e.key==='Escape'){
+  if(selected){selected=null;tell();showLab()}else if(big)act('expand');else if(timer!==null)act('run');return;
+ }
+ const el=e.target.closest('[data-action]');
+ if(el&&el.tagName!=='BUTTON'&&['Enter',' '].includes(e.key)){e.preventDefault();act(el.dataset.action)}
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id!=='value-a'&&el.id!=='value-b')return;
+ const n=el.valueAsNumber;
+ if(!Number.isInteger(n)||n<0||n>255){$('byte-error').textContent='请输入 0～255 之间的整数。';return}
+ byte[el.id.slice(-1)]=n;renderALU();
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='program'){const n=+el.value;loadCPU(n,n<0?custom:programs[n][1]);return}
+ if(el.id==='speed'){delay=+el.value;if(timer!==null){clearInterval(timer);timer=setInterval(()=>cpuStep(false),delay)}return}
+ if(el.id==='operation'){byte.op=el.value;renderALU();$('operation').focus({preventScroll:true});return}
+ if(el.id==='value-a'||el.id==='value-b'){
+  if(!el.value||!el.validity.valid){el.value=byte[el.id.slice(-1)];$('byte-error').textContent='超出范围或输入无效，已恢复上次有效的值。'}
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer!==null){pause();renderCPU()}});
+go(1);
+</script>
+</body>
+</html>
