@@ -6,19 +6,57 @@
 
 ## 学习笔记
 
+[设计方法与实验规范](docs/design.md) · 如何划分模块、画电路、定义接口并验证设计
+
 [01 · Python 与 Bit](docs/01-bit.md) · [02 · 七种逻辑门](docs/02-gates.md) · [03 · 组合电路与半加器实验](docs/03-circuits.md)
 
 ## 运行与测试
 
-使用 Python 3.9 或更高版本，仅需标准库。在项目根目录运行以下命令。
+使用 Python 3.9 或更高版本，仅需标准库。在包含 `main.py` 的项目根目录执行。
 
 ```bash
-python3 cpu/bit.py
-python3 cpu/test/logic_gate.py
-python3 -m unittest -v cpu.test_bit cpu.test.test_logic_gate
+python3 main.py
+python3 -m unittest discover -v
 ```
 
-依次查看读写演示、七种门的真值表和 7 项测试结果。逻辑门实验使用 `cpu/test/test_clase_bit2.py` 中的 Bit，详见第一篇笔记。
+第一条命令演示比特读写并打印真值表。也可以用 `python3 main.py bit` 或 `python3 main.py gates` 单独运行一项。第二条命令查找并运行全部测试。安装了 make 时也可以用 `make run` 和 `make test`。
+
+## 源码导读
+
+| 阅读顺序 | 文件 | 关注的问题 |
+| --- | --- | --- |
+| 1 | [core/bit.py](core/bit.py) | 如何保存一个布尔值？翻转自己和返回新对象有什么区别？ |
+| 2 | [digital/gates.py](digital/gates.py) | 每种门接收几个信号？输出能否继续接到另一个门？ |
+| 3 | [main.py](main.py) | 如何送入四组输入并打印真值表？ |
+| 4 | [比特测试](tests/test_bit.py) · [门测试](tests/test_gates.py) · [连接测试](tests/test_integration.py) | 每个元件符合规格吗？接在一起还能正常工作吗？ |
+
+新代码统一使用下面的导入方式。
+
+```python
+from core.bit import Bit
+from digital.gates import LogicGate
+
+a, b = Bit(True), Bit(False)
+print(LogicGate.nand_gate(a, b))  # 1
+```
+
+`cpu/bit.py` 和 `cpu/test/logic_gate.py` 仍能直接运行。旧练习中的 `toggle()` 与 `flip()` 都会翻转当前比特。非法写入统一抛出 `TypeError`。
+
+**学习记录**　[Bit 练习原稿](docs/learning/Bit练习原稿.md) · [逻辑门练习原稿](docs/learning/逻辑门练习原稿.md) · [Python 语法笔记](docs/learning/cpu.md)
+
+### 预留目录
+
+下面只划分职责，具体实现随实验逐步加入。
+
+| 范围 | 目录 |
+| --- | --- |
+| 组合电路和时序电路 | [digital/combinational/](digital/combinational/) · [digital/sequential/](digital/sequential/) |
+| 处理器与图形单元 | [cpu/](cpu/README.md) · [gpu/](gpu/README.md) |
+| 内存、通信与整机 | [memory/](memory/README.md) · [bus/](bus/README.md) · [devices/](devices/README.md) · [machine/](machine/README.md) |
+| 指令与系统软件 | [isa/](isa/README.md) · [assembler/](assembler/README.md) · [os/](os/README.md) |
+| 电路图和硬件记录 | [hardware/](hardware/README.md) |
+
+[每日打卡](MyCPU-8.html) · [硬件实验室](硬件实验室.html) · [项目顺序](项目顺序.md)
 
 ## 章节计划
 
@@ -28,7 +66,7 @@ python3 -m unittest -v cpu.test_bit cpu.test.test_logic_gate
 
 | 章节 | 建议用时 | 学习目标与动手任务 | 怎样算完成 |
 | --- | --- | --- | --- |
-| 01 比特与 Python 类 | 已完成 | 用布尔值表示一个比特，练习方法、异常和类型转换 | 两个 Bit 可独立翻转，非法写入不改变原值，5 项测试通过 |
+| 01 比特与 Python 类 | 已完成 | 用布尔值表示一个比特，练习方法、异常和类型转换 | 两个 Bit 可独立翻转，非法写入不改变原值，通过比特单元测试 |
 | 02 七种逻辑门 | 已完成 | 用静态方法封装 NAND，再用它组合 NOT、AND、OR、XOR、NOR、XNOR | 逐行验证真值表，每次返回新的 Bit，两个输入保持不变 |
 | 03 半加器与全加器 | 2～3 天 | 用 XOR 求和、AND 求进位，再接入低位传来的进位 | 半加器通过 4 组输入，全加器通过 8 组输入。三个 1 相加得到二进制 11 |
 | 04 选择器与译码器 | 2～4 天 | 用选择器挑选一路数据，用译码器把两位编号变成四条选择信号 | 编号 00～11 各选中一路，任一时刻只有一条选择信号有效 |
@@ -54,18 +92,11 @@ python3 -m unittest -v cpu.test_bit cpu.test.test_logic_gate
 | 14 汇编器 | 5～10 天 | 把助记符和寄存器名翻译成机器码，解析标签，报告错误行号 | 自动生成的机器码与手算一致，未知指令和越界立即数都有明确报错 |
 | 15 综合实验与扩展 | 3～5 天起 | 编写从 1 累加到 10 的程序，记录每一步的寄存器与标志。后续可扩展输入设备、栈和简易监控程序 | 程序输出 55 并停机，能解释最后一次跳转为什么不再执行 |
 
-## 下一次练习 · 独立实现与非门
+## 下一次练习 · 半加器
 
-1. 在本地 `cpu/logic_gate.py` 里设计 `LogicGate.nand(a, b)`。输入和输出都是 Bit 对象。
-2. 先手算下表，再写测试。只在 NAND 内部直接使用 Python 的逻辑与、非来计算信号。
-3. 把两个输入接到同一个 Bit 上，观察结果与 NOT 的关系。换成两个独立输入后，检查原来的值有没有改变。
-
-| A | B | NAND 输出 |
-| --- | --- | --- |
-| 0 | 0 | 1 |
-| 0 | 1 | 1 |
-| 1 | 0 | 1 |
-| 1 | 1 | 0 |
+1. 运行 `python3 main.py gates`，手算两位输入对应的和与进位。
+2. 对照[组合电路实验](docs/03-circuits.md)，先在 `tests/test_half_adder.py` 写出四组预期结果。
+3. 在 `digital/combinational/adders.py` 中实现半加器，再运行全部测试。
 
 ## MyISA-8 设计草案
 
@@ -92,3 +123,46 @@ python3 -m unittest -v cpu.test_bit cpu.test.test_logic_gate
 | 4 | `HALT` | `1111 00 00 00000000` | 停止执行 |
 
 **进阶练习**　把前两行的 5 和 3 改成 255 和 1。先预测输出、Z 和 C，再对照第 10 章的 ALU 测试。这样可以检查从指令译码到八位加法的整条数据通路。
+
+## 图形系统与实体硬件扩展
+
+[每日打卡网页](MyCPU-8.html) 下载后用浏览器打开。前 12 周照原计划完成命令行。第 13～32 周用 Python 模拟二维 GPU，Pygame 只负责呈现显存和接收输入。第 33～36 周为硬件选修起步，可用仿真完成，实板开发视进度继续。
+
+```mermaid
+flowchart LR
+  OS[MyOS 桌面] --> CPU[MyCPU-8]
+  CPU -->|写入寄存器| GPU[MyGPU-8]
+  GPU --> VRAM[显存]
+  VRAM --> D[显示控制器]
+  D --> P[Pygame 窗口]
+  P -->|键鼠事件| CPU
+```
+
+初版显示目标为 128×64、256 色、30 FPS。8 位 CPU 可通过地址高低字节和数据端口访问独立显存。第 10～12 周完成命令行后再评估程序存储器扩容。
+
+| 周次 | 阶段 | 主题 | 验收目标 |
+|---|---|---|---|
+| 13 | 显存与显示器 | 黑白像素 | 八字节还原字母 A |
+| 14 | 显存与显示器 | 显存 VRAM | 右下角地址等于 8191 |
+| 15 | 显存与显示器 | 调色板 | 只改色表就能换色 |
+| 16 | 显存与显示器 | 虚拟显示器 | 显示 128×64 测试图并测量能否达到 30 FPS |
+| 17 | 二维图形算法 | 绘制直线 | 画出四边和两条对角线 |
+| 18 | 二维图形算法 | 矩形与裁剪 | 越界矩形不污染下一行 |
+| 19 | 二维图形算法 | 圆与填充 | 绘制实心圆且填色不越界 |
+| 20 | 二维图形算法 | 点阵字体 | 用显存显示 MyOS |
+| 21 | MyGPU-8 | 图形命令 MyGISA | 同一命令序列可重复生成同一画面 |
+| 22 | MyGPU-8 | CPU 与 GPU 通信 | 用汇编点亮一个像素 |
+| 23 | MyGPU-8 | 精灵和画面提交 | 移动精灵且无残影 |
+| 24 | MyGPU-8 | MyGPU-8 联调 | CPU 指挥 GPU 画出带字标题卡 |
+| 25 | 输入与窗口 | 键盘事件 | 在图形屏幕回显输入 |
+| 26 | 输入与窗口 | 鼠标与光标 | 移动光标不损坏背景 |
+| 27 | 输入与窗口 | 按钮与焦点 | 一次完整点击只触发一次操作 |
+| 28 | 输入与窗口 | 窗口管理 | 两个窗口重叠时仅前窗接收点击 |
+| 29 | MyOS 桌面 | 桌面与菜单 | 从 MyOS 启动桌面并返回终端 |
+| 30 | MyOS 桌面 | 图形计算器 | 点击计算 5+3 显示 8 |
+| 31 | MyOS 桌面 | 记事本与虚拟磁盘 | 重启后仍能读回笔记 |
+| 32 | MyOS 桌面 | MyOS Desktop 演示 | 演示计算器、记事本与小游戏切换 |
+| 33 | FPGA 选修 | 选修 · 软硬件接口 | 无开发板也能单步验证通信 |
+| 34 | FPGA 选修 | 选修 · FPGA CPU | 仿真输出 8，有板可用 LED 验证 |
+| 35 | FPGA 选修 | 选修 · FPGA 图形 | 仿真生成与 Python 一致的测试图 |
+| 36 | FPGA 选修 | 选修 · 系统联调 | 完成仿真对照报告或实板显示演示 |
