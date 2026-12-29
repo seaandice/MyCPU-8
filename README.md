@@ -1,8 +1,49 @@
 # MyCPU-8 · 用 Python 从一个比特搭建计算机
 
-**一台只认识 0 和 1 的机器，怎样算出 5 + 3？** 这个项目从一个开关开始，用逻辑门搭出加法器，再让自己设计的 CPU 读取指令、完成运算并输出 `8`。
+## 第 0 章 · 先设计 CPU、GPU 和神经网络引擎
 
-**当前进度**　Bit 和七种逻辑门已完成。下一步用 XOR 与 AND 搭建半加器。
+[打开四步实验](统一内存实验.html) · [Apple Silicon 对照与设计任务](docs/00-apple-silicon.md) · [共享内存地址表](docs/04-unified-memory.md)
+
+[05 · 整机设计与升级路线](docs/05-system-plan.md) · [MyISA-8 指令表](isa/README.md) · [设备端口与时序](machine/README.md) · [06 · 推理芯片实验](docs/06-inference-lab.md)
+
+用 1 + 1 设计整机。CPU 写入输入并算出本位和与进位，MyNPU-8 读取同一份输入独立求进位，MyGPU-8 将三项结果画到共享 RAM，显示控制器负责换帧。先在纸上设计这三个部件，再逐步实现。网页只演示行为，Python 整机仍在设计中。
+
+**当前进度**　Bit、七种逻辑门和[半加器](digital/combinational/adders.py)已实现。下一步为半加器补四组单元测试。
+
+## 项目结构逻辑图
+
+从上往下读。绿色部分已有 Python 实现，蓝色部分是后续设计。实线表示元件组合或数据传递，虚线表示控制命令与状态。整机由 `machine/` 负责接线。
+
+```mermaid
+flowchart TB
+    subgraph Base["已实现 · 基础电路"]
+        Bit["core/bit.py · 比特"] --> Gates["digital/gates.py · 七种逻辑门"]
+        Gates -->|XOR 和 AND| Half["digital/combinational/adders.py · 半加器"]
+    end
+    subgraph Processor["规划中 · 处理器"]
+        Half -->|两个半加器和一个 OR 门| Full["一位全加器"]
+        Full -->|串联八个| ALU["八位加法器与 ALU"]
+        ALU --> CPU["cpu/ · MyCPU-8"]
+        Reg["digital/sequential/ · 寄存器"] --> CPU
+        ROM["程序 ROM · MyOS 指令"] --> CPU
+    end
+    subgraph Machine["规划中 · 统一内存与设备"]
+        CPU -.->|推理| NPU["npu/ · 神经网络引擎"]
+        CPU -.->|绘制| GPU["gpu/ · 二维绘图"]
+        CPU <--> Bus["bus/ · 总线与访问控制"]
+        NPU <--> Bus
+        GPU <--> Bus
+        Bus <--> RAM["memory/ · 32 KiB 共享 RAM"]
+        Bus -->|读取前台像素| Display["devices/ · 显示控制器"]
+        Display --> Screen["128 × 64 屏幕"]
+    end
+    classDef ready fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef planned fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    class Bit,Gates,Half ready
+    class Full,ALU,CPU,Reg,ROM,NPU,GPU,Bus,RAM,Display,Screen planned
+```
+
+**沿着图追踪一次 1 + 1。** CPU 把输入和标准答案写入 RAM，NPU 从同一份输入算出进位。等 NPU 完成，GPU 读取三个结果，画到后台画面。显示控制器换帧后，左、中、右三灯依次为 **亮、灭、亮**。前两灯表示二进制 `10`，第三灯核对进位。
 
 ## 学习笔记
 
@@ -27,8 +68,9 @@ python3 -m unittest discover -v
 | --- | --- | --- |
 | 1 | [core/bit.py](core/bit.py) | 如何保存一个布尔值？翻转自己和返回新对象有什么区别？ |
 | 2 | [digital/gates.py](digital/gates.py) | 每种门接收几个信号？输出能否继续接到另一个门？ |
-| 3 | [main.py](main.py) | 如何送入四组输入并打印真值表？ |
-| 4 | [比特测试](tests/test_bit.py) · [门测试](tests/test_gates.py) · [连接测试](tests/test_integration.py) | 每个元件符合规格吗？接在一起还能正常工作吗？ |
+| 3 | [digital/combinational/adders.py](digital/combinational/adders.py) | 半加器如何同时得到本位和与进位？ |
+| 4 | [main.py](main.py) | 如何送入四组输入并打印真值表？ |
+| 5 | [比特测试](tests/test_bit.py) · [门测试](tests/test_gates.py) · [连接测试](tests/test_integration.py) | 每个元件符合规格吗？接在一起还能正常工作吗？ |
 
 新代码统一使用下面的导入方式。
 
@@ -51,7 +93,7 @@ print(LogicGate.nand_gate(a, b))  # 1
 | 范围 | 目录 |
 | --- | --- |
 | 组合电路和时序电路 | [digital/combinational/](digital/combinational/) · [digital/sequential/](digital/sequential/) |
-| 处理器与图形单元 | [cpu/](cpu/README.md) · [gpu/](gpu/README.md) |
+| 三个计算部件 | [cpu/](cpu/README.md) · [gpu/](gpu/README.md) · [npu/](npu/README.md) |
 | 内存、通信与整机 | [memory/](memory/README.md) · [bus/](bus/README.md) · [devices/](devices/README.md) · [machine/](machine/README.md) |
 | 指令与系统软件 | [isa/](isa/README.md) · [assembler/](assembler/README.md) · [os/](os/README.md) |
 | 电路图和硬件记录 | [hardware/](hardware/README.md) |
@@ -79,7 +121,7 @@ print(LogicGate.nand_gate(a, b))  # 1
 | 06 八位加减法 | 2～3 天 | 串联 8 个全加器，用按位取反再加 1 实现减法 | 255 + 1 得 0 且进位，0 − 1 得 255。用 Python 整数运算核对全部 65,536 对无符号输入 |
 | 07 时钟与触发器 | 5～10 天 | 比较锁存器和触发器，分开计算下一状态与更新当前状态 | 输入在两个上升沿之间变化时，D 触发器保持原值，到下一个上升沿才更新 |
 | 08 寄存器与计数器 | 2～3 天 | 组合 8 位寄存器，加入写使能、复位和递增功能 | 禁止写入时值不变，计数器从 255 回到 0，复位后从 0 开始 |
-| 09 RAM 与程序存储器 | 2～4 天 | 将数据和指令分开存放，练习地址译码与读写 | 向地址 0 和 255 写不同数据，读回互不干扰。地址 256 被拒绝 |
+| 09 RAM 与程序存储器 | 2～4 天 | 将数据和指令分开存放，练习地址译码与读写 | 向地址 0 和 255 写不同数据，读回互不干扰。单页拒绝偏移 256。整机地址 256 对应第 1 页的第 0 格 |
 | 10 算术逻辑单元 ALU | 2～4 天 | 用选择器切换加减和逻辑运算，记录零标志 Z 和进位标志 C | 5 + 3 得 8，Z=0、C=0。255 + 1 得 0，Z=1、C=1 |
 
 ### 第三部分 · 让 CPU 执行自己的指令
@@ -94,21 +136,33 @@ print(LogicGate.nand_gate(a, b))  # 1
 
 ## 下一次练习 · 半加器
 
+```mermaid
+flowchart LR
+    A["输入 a"] --> X["XOR 异或门"]
+    B["输入 b"] --> X
+    A --> T["AND 与门"]
+    B --> T
+    X --> S["本位和 S"]
+    T --> C["进位 C"]
+```
+
+`HalfAdder.add` 按 `(S, C)` 返回。输入两个 1 时，返回顺序是 `(0, 1)`，按高位在左的习惯写成二进制 `10`。
+
 1. 运行 `python3 main.py gates`，手算两位输入对应的和与进位。
 2. 对照[组合电路实验](docs/03-circuits.md)，先在 `tests/test_half_adder.py` 写出四组预期结果。
-3. 在 `digital/combinational/adders.py` 中实现半加器，再运行全部测试。
+3. 调用已写好的 `HalfAdder.add`，分别核对本位和与进位，再运行全部测试。
 
 ## MyISA-8 设计草案
 
-现在就可以试着在纸上编码，第 11 章再确定完整规则。**ISA 是指令集架构**，它规定程序可以使用哪些指令，以及每条指令执行后机器的状态怎样变化。
+[完整的第一版编码草案](isa/README.md)供第 11 章逐条验证。**ISA 是指令集架构**，它规定程序可以使用哪些指令，以及每条指令执行后机器的状态怎样变化。
 
 - 数据宽度为 8 位。四个通用寄存器 A、B、C、D 的编号依次为 `00`、`01`、`10`、`11`。
-- 数据内存有 256 个字节，程序存储器可放 256 条指令。PC 按指令编号寻址，顺序执行时每次加 1。
+- 一页数据有 256 个字节，整机用 7 位 PAGE 选择 128 页之一，程序存储器可放 256 条指令。PC 按指令编号寻址，顺序执行时每次加 1。
 - 每条指令固定 16 位。未使用的字段填 0。跳转指令的立即数字段表示目标指令编号。
 
 | 第 15～12 位 | 第 11～10 位 | 第 9～8 位 | 第 7～0 位 |
 | --- | --- | --- | --- |
-| 操作码，4 位 | 目标寄存器，2 位 | 源寄存器，2 位 | 立即数或地址，8 位 |
+| 操作码，4 位 | 寄存器 d 或模式，2 位 | 寄存器 s 或模式，2 位 | 立即数或地址，8 位 |
 
 ### 第一段目标程序
 
@@ -124,26 +178,37 @@ print(LogicGate.nand_gate(a, b))  # 1
 
 **进阶练习**　把前两行的 5 和 3 改成 255 和 1。先预测输出、Z 和 C，再对照第 10 章的 ALU 测试。这样可以检查从指令译码到八位加法的整条数据通路。
 
+## 两条升级路线
+
+三灯整机是共同起点。保留 8 位机作为基准，所有扩展都要能对照既有测试。
+
+- **处理器**　先完成 MyISA-8，再单独设计 RV32I 实验核，复用 RAM、GPU、NPU 和设备协议。
+- **推理硬件**　从一个神经元扩展到四个，比较 INT8 和 INT4 权重、缓存以及跨芯粒通信。先用[固定测试数据](npu/matrix-case.json)核对数值，再测时间和带宽。
+
 ## 图形系统与实体硬件扩展
 
-[每日打卡网页](MyCPU-8.html) 下载后用浏览器打开。前 12 周照原计划完成命令行。第 13～32 周用 Python 模拟二维 GPU，Pygame 只负责呈现显存和接收输入。第 33～36 周为硬件选修起步，可用仿真完成，实板开发视进度继续。
+[每日打卡网页](MyCPU-8.html) 和实验页放在同一目录打开。前 12 周完成命令行与单个神经元实验。第 13～32 周接入二维 GPU 和桌面。第 33～36 周选修硬件。
 
 ```mermaid
 flowchart LR
-  OS[MyOS 桌面] --> CPU[MyCPU-8]
-  CPU -->|写入寄存器| GPU[MyGPU-8]
-  GPU --> VRAM[显存]
-  VRAM --> D[显示控制器]
+  OS[MyOS] --> CPU[MyCPU-8]
+  CPU -.->|提交推理| N[MyNPU-8]
+  CPU -.->|提交绘制| G[MyGPU-8]
+  CPU <--> B[片上互连与控制器]
+  N <--> B
+  G <--> B
+  B <--> R[统一数据 RAM]
+  B --> D[显示控制器]
   D --> P[Pygame 窗口]
   P -->|键鼠事件| CPU
 ```
 
-初版显示目标为 128×64、256 色、30 FPS。8 位 CPU 可通过地址高低字节和数据端口访问独立显存。第 10～12 周完成命令行后再评估程序存储器扩容。
+初版显示目标为 128×64、256 色、30 FPS。显存指共享 RAM 中的两块画面区。CPU 通过页号和页内位置访问像素。第 10～12 周完成命令行后再评估程序存储器扩容。
 
 | 周次 | 阶段 | 主题 | 验收目标 |
 |---|---|---|---|
 | 13 | 显存与显示器 | 黑白像素 | 八字节还原字母 A |
-| 14 | 显存与显示器 | 显存 VRAM | 右下角地址等于 8191 |
+| 14 | 显存与显示器 | 共享画面区 | 右下角偏移为 8191，画面 B 对应 `0x5FFF` |
 | 15 | 显存与显示器 | 调色板 | 只改色表就能换色 |
 | 16 | 显存与显示器 | 虚拟显示器 | 显示 128×64 测试图并测量能否达到 30 FPS |
 | 17 | 二维图形算法 | 绘制直线 | 画出四边和两条对角线 |
@@ -153,7 +218,7 @@ flowchart LR
 | 21 | MyGPU-8 | 图形命令 MyGISA | 同一命令序列可重复生成同一画面 |
 | 22 | MyGPU-8 | CPU 与 GPU 通信 | 用汇编点亮一个像素 |
 | 23 | MyGPU-8 | 精灵和画面提交 | 移动精灵且无残影 |
-| 24 | MyGPU-8 | MyGPU-8 联调 | CPU 指挥 GPU 画出带字标题卡 |
+| 24 | MyGPU-8 | MyGPU-8 联调 | 先核对 C、S、Y 三个像素，再画带字标题卡 |
 | 25 | 输入与窗口 | 键盘事件 | 在图形屏幕回显输入 |
 | 26 | 输入与窗口 | 鼠标与光标 | 移动光标不损坏背景 |
 | 27 | 输入与窗口 | 按钮与焦点 | 一次完整点击只触发一次操作 |

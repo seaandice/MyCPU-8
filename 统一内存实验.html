@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一份内存 · MyCPU-8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#173e36;font:16px/1.6 system-ui,"PingFang SC",sans-serif}main{max-width:990px;margin:auto;padding:26px 18px}header,.row,footer,.options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header,b,button{font-weight:650}header{font:600 14px monospace;letter-spacing:1px}a{color:#19695a}h1{font-size:clamp(24px,4vw,36px);margin:22px 0 2px;letter-spacing:-.5px}p{margin:0 0 16px}button,select{cursor:pointer;background:#fff;border:1px solid #c7d7cf;border-radius:10px;color:inherit;font:inherit;padding:8px 16px}select{font-family:monospace;font-size:17px}label{display:flex;align-items:center;gap:7px}input{width:18px;height:18px;accent-color:#126451}.options{justify-content:flex-start;gap:16px 25px}.options button{margin-left:auto}
+ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;padding:0;margin:19px 0 12px}li{padding:11px 8px;text-align:center;background:#e1e9e2;border-radius:9px;font-size:15px}li[aria-current=step],#next{background:#15564a;color:white}#next{min-width:124px;border:none;font-weight:600}article,section{background:white;border:1px solid #dce4db;border-radius:18px;padding:21px}article{margin-bottom:14px}h2{margin:0;font-size:19px}#desc{margin:6px 0 0;font-size:15px}small,footer{font-size:13px;color:#52695f}.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px}.cell{background:#f2f5ef;text-align:center;padding:9px 1px;border-radius:10px;font-size:13px}.cell strong{display:block;font:600 23px/1.6 monospace}.cell code{font-size:12px}.read{background:#dbeafe;color:#204d86}.write{background:#d4f2d7;color:#14583b}.cell i{display:block;font-size:12px;font-style:normal}.params{margin:12px 0;font-size:14px}.pixels{display:flex;justify-content:space-between;gap:8px}.pixels span{flex:1}
+.screen{background:#123f37;color:white;border:none}.screen small{color:#c0dbd1}.lights{display:flex;justify-content:center;margin:26px 0 20px;gap:10px;text-align:center}.lights div:nth-child(3){border-left:1px solid #60877b;padding-left:15px;margin-left:5px}.lights strong{display:block;width:54px;height:54px;border-radius:50%;font:600 24px/54px monospace;margin:0 auto 8px;background:#2e594e;color:#e7f0eb}.lights strong.on{background:#c1f88b;color:#133e33;box-shadow:0 0 22px #c1f88b40}.lights span{font-size:13px}.screen p{margin:0;font-size:15px}footer{margin-top:17px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:16px 12px}article,section{padding:14px}.options{gap:10px}li{font-size:13px}li span{display:block}.options button{margin:0}.cells{gap:4px}.cell code{font-size:11px}#next{min-width:94px;padding:8px 10px}h2{font-size:17px}}
+</style>
+<main>
+<header>MyCPU-8　/　实验 00<a href="MyCPU-8.html">每日打卡 ↗</a></header>
+<h1>一份内存，三种计算</h1>
+<p>左边两灯显示加法答案，右灯用一个神经元独立核对进位。试试 1 + 1。</p>
+<div class="options">
+<label>输入 <select id="pair"><option value="00">0 + 0</option><option value="01">0 + 1</option><option value="10">1 + 0</option><option value="11" selected>1 + 1</option></select></label>
+<label><input type="checkbox" id="early">让 GPU 提前读取</label>
+<button id="reset">从头开始</button></div>
+<ol id="steps" aria-label="执行顺序"></ol>
+<article aria-live="polite">
+<div class="row"><h2 id="phase"></h2><button id="next">下一步 →</button></div>
+<p id="desc"></p></article>
+<div class="grid">
+<section>
+<div class="row"><h2>共享 RAM</h2><small>32 KiB · 每格 1 字节</small></div>
+<div id="data" class="cells"></div>
+<div id="weights" class="params"></div>
+<b>画面 B · 前三个像素</b>
+<div class="cells pixels" id="pixels"></div>
+</section>
+<section class="screen">
+<div class="row"><h2>屏幕</h2><small id="front"></small></div>
+<div class="lights" id="lights"></div>
+<p id="verdict" aria-live="polite"></p>
+</section></div>
+<footer>行为演示 · 切换输入或时序会重置内存。屏幕只放大显示左上角三个像素。<a href="docs/00-apple-silicon.md">阅读设计笔记</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const ram=new Uint8Array(32768)
+const S=128,C=129,A=130,B=131,Y=132,W=0x6000,back=0x4000
+const titles={cpu:'CPU 准备',npu:'NPU 推理',gpu:'GPU 绘制',display:'显示器 换帧'}
+let step,order,front,reads,writes
+const address=i=>'0x'+i.toString(16).toUpperCase().padStart(4,'0')
+function reset(){
+  ram.fill(0)
+  ram.set([1,1,255],W)
+  front=0x2000
+  order=el('early').checked?['cpu','gpu','npu','display']:['cpu','npu','gpu','display']
+  step=0
+  reads=[]; writes=[]
+  render('内存已清零，两个权重和偏置已装入。下一步由 CPU 读取两个开关。')
+}
+function advance(){
+  if(step===4) return reset()
+  const read=i=>{reads.push(i);return ram[i]}
+  const write=(i,v)=>{writes.push(i);ram[i]=v}
+  reads=[];writes=[]
+  const task=order[step++]
+  let note
+  if(task==='cpu'){
+    const [a,b]=[...el('pair').value].map(Number)
+    write(A,a);write(B,b);write(S,a^b);write(C,a&b)
+    note='CPU 写入两个输入，用 XOR 算出本位和 '+ram[S]+'，用 AND 算出进位 '+ram[C]+'。此时 Y 还没有算好。'
+  }else if(task==='npu'){
+    const signed=i=>(read(i)<<24)>>24
+    const t=read(A)*signed(W)+read(B)*signed(W+1)+signed(W+2)
+    write(Y,Math.max(0,t))
+    note='NPU 直接读 a、b。'+ram[A]+' × 1 + '+ram[B]+' × 1 − 1 = '+t+'，负数归零后写入 Y = '+ram[Y]+'。'+(step===3?'已经画好的像素不会随 Y 更新。':'现在 GPU 可以读取结果了。')
+  }else if(task==='gpu'){
+    ;[C,S,Y].forEach((src,i)=>write(back+i,read(src)))
+    note=(step===2?'故障实验中 GPU 没等 NPU 完成，读到了 Y 的初始值 0。':'GPU 依次读进位、本位和和神经元结果。')+'画面 B 已写完，屏幕仍在显示 A。'
+  }else{
+    front=back
+    reads=[front,front+1,front+2]
+    note='刷新时，显示控制器把读取起点从 0x2000 改成 0x4000。画面留在原位，换帧没有复制整张图。'
+  }
+  render(note)
+}
+function render(note){
+  el('steps').innerHTML=order.map((key,i)=>'<li '+(step===i+1?'aria-current="step"':'')+'>'+(i+1)+' '+titles[key].replace(' ',' <span>')+'</span></li>').join('')
+  el('phase').textContent=step?step+' / 4　'+titles[order[step-1]]:'准备 · 两个输入开关'
+  el('desc').textContent=note
+  el('next').textContent=step===4?'再试一次':'下一步 →'
+  const cell=(i,name)=>{
+    const kind=reads.includes(i)?'read':writes.includes(i)?'write':''
+    return '<span class="cell '+kind+'">'+name+'<strong>'+ram[i]+'</strong><code>'+address(i)+'</code><i>'+({read:'读',write:'写'}[kind]||'—')+'</i></span>'
+  }
+  el('data').innerHTML=['和 S','进位 C','输入 a','输入 b','结果 Y'].map((v,i)=>cell(S+i,v)).join('')
+  el('weights').className='params'+(reads.includes(W)?' read':'')
+  el('weights').textContent=(reads.includes(W)?'读 · ':'')+'0x6000–0x6002　权重 1、1　偏置 −1'
+  el('pixels').innerHTML=['进位','本位和','核对'].map((v,i)=>cell(back+i,v)).join('')
+  el('front').textContent='画面 '+(front===back?'B':'A')+' · '+address(front)
+  el('lights').innerHTML=['进位','本位和','神经元'].map((name,i)=>'<div><strong class="'+(ram[front+i]?'on':'')+'">'+ram[front+i]+'</strong><span>'+name+'</span></div>').join('')
+  el('verdict').textContent=step<4?'等待换帧。即使画面 B 已经写好，这里仍然显示 A。':ram[front]!==ram[front+2]?'左右灯不同。Y 已经是 1，第三个像素却保留了早读的 0。':el('early').checked?'这次恰好相同。换成 1 + 1 就能看到早读的影响。':'左右灯一致。左边两灯组成二进制答案 '+ram[front]+ram[front+1]+'。'
+}
+el('reset').onclick=reset
+el('pair').onchange=reset
+el('early').onchange=reset
+el('next').onclick=advance
+reset()
+</script>
+</html>
