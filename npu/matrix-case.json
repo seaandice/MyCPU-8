@@ -1,0 +1,13 @@
+{
+  "input": [1, 2, 3, 4],
+  "weights": [[1, 1, 1, 1], [1, -1, 1, -1], [2, 0, 0, 2], [-1, 0, 1, 0]],
+  "weights_int4_low_first_hex": ["11", "11", "F1", "F1", "02", "20", "0F", "01"],
+  "bias": [0, 1, -2, 1],
+  "expected_accumulators": [10, -1, 8, 3],
+  "expected_output": [10, 0, 8, 3],
+  "expected_ram_bytes": {
+    "int8_reread": 40,
+    "int8_shared_input": 28,
+    "int4_shared_input": 20
+  }
+}
